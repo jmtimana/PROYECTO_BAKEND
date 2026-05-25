@@ -65,10 +65,10 @@ public class PistonExecutionServiceImpl implements PistonExecutionService {
                     this, respuestaId, respuesta.getEvaluacion().getId(),
                     respuesta.getUser().getId(), esCorrecta, tiempoMs, memoriaKb));
 
-            log.info("Código ejecutado para respuesta {}: correcta={}", respuestaId, esCorrecta);
+            log.info("Code executed for response {}: correct={}", respuestaId, esCorrecta);
 
         } catch (Exception e) {
-            log.error("Error ejecutando código para respuesta {}: {}", respuestaId, e.getMessage());
+            log.error("Error executing code for response {}: {}", respuestaId, e.getMessage());
             respuesta.setEstado("ERROR");
             respuesta.setSalidaObtenida("Error: " + e.getMessage());
             respuestaRepository.save(respuesta);
@@ -84,9 +84,9 @@ public class PistonExecutionServiceImpl implements PistonExecutionService {
             return result;
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            throw new CodeExecutionException("Ejecución interrumpida: " + e.getMessage());
+            throw new CodeExecutionException("Execution interrupted: " + e.getMessage());
         } catch (ExecutionException e) {
-            throw new CodeExecutionException("Error en ejecución: " + e.getMessage());
+            throw new CodeExecutionException("Execution error: " + e.getMessage());
         }
     }
 

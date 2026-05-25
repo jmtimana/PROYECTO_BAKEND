@@ -48,7 +48,7 @@ public class RespuestaServiceImpl implements RespuestaService {
 
         Resultado resultado = resultadoRepository.findByEvaluacionIdAndUserIdAndEstado(
                         request.getEvaluacionId(), userId, EstadoEvaluacion.EN_PROGRESO)
-                .orElseThrow(() -> new InvalidOperationException("No hay una evaluación en progreso"));
+                .orElseThrow(() -> new InvalidOperationException("There is no evaluation in progress"));
 
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("User", "id", userId));
@@ -76,7 +76,7 @@ public class RespuestaServiceImpl implements RespuestaService {
         eventPublisher.publishEvent(new EvaluacionEnviadaEvent(
                 this, respuesta.getId(), pregunta.getId(), request.getCodigo(), request.getLenguaje()));
 
-        log.info("Respuesta enviada: {} por usuario {}", respuesta.getId(), userId);
+        log.info("Answer submitted: {} by user {}", respuesta.getId(), userId);
         return respuestaMapper.toDto(respuesta);
     }
 }

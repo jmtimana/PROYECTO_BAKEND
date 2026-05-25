@@ -78,7 +78,7 @@ public class EvaluacionServiceImpl implements EvaluacionService {
         }
 
         evaluacion = evaluacionRepository.save(evaluacion);
-        log.info("Evaluación creada: {} por usuario {}", evaluacion.getId(), userId);
+        log.info("Evaluation created: {} by user {}", evaluacion.getId(), userId);
         return evaluacionMapper.toDto(evaluacion);
     }
 
@@ -95,7 +95,7 @@ public class EvaluacionServiceImpl implements EvaluacionService {
         }
 
         evaluacion = evaluacionRepository.save(evaluacion);
-        log.info("Evaluación actualizada: {}", id);
+        log.info("Evaluation updated: {}", id);
         return evaluacionMapper.toDto(evaluacion);
     }
 
@@ -105,7 +105,7 @@ public class EvaluacionServiceImpl implements EvaluacionService {
             throw new ResourceNotFoundException("Evaluacion", "id", id);
         }
         evaluacionRepository.deleteById(id);
-        log.info("Evaluación eliminada: {}", id);
+        log.info("Evaluation deleted: {}", id);
     }
 
     @Override
@@ -114,13 +114,13 @@ public class EvaluacionServiceImpl implements EvaluacionService {
                 .orElseThrow(() -> new ResourceNotFoundException("Evaluacion", "id", evaluacionId));
 
         if (!Boolean.TRUE.equals(evaluacion.getActiva())) {
-            throw new EvaluacionAlreadyStartedException("La evaluación no está activa");
+            throw new EvaluacionAlreadyStartedException("The evaluation is not active");
         }
 
         boolean yaEnProgreso = resultadoRepository.existsByEvaluacionIdAndUserIdAndEstado(
                 evaluacionId, userId, EstadoEvaluacion.EN_PROGRESO);
         if (yaEnProgreso) {
-            throw new EvaluacionAlreadyStartedException("Ya tienes una evaluación en progreso");
+            throw new EvaluacionAlreadyStartedException("You already have an evaluation in progress");
         }
 
         User user = userRepository.findById(userId)
@@ -137,7 +137,7 @@ public class EvaluacionServiceImpl implements EvaluacionService {
                 .build();
 
         resultado = resultadoRepository.save(resultado);
-        log.info("Evaluación iniciada: {} por usuario {}", evaluacionId, userId);
+        log.info("Evaluation started: {} by user {}", evaluacionId, userId);
         return resultadoMapper.toDto(resultado);
     }
 

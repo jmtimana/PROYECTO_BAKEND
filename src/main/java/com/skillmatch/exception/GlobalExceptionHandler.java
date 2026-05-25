@@ -131,13 +131,13 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<ErrorResponse> handleAccessDenied(
             AccessDeniedException ex, HttpServletRequest request) {
-        return buildErrorResponse(HttpStatus.FORBIDDEN, "Acceso denegado", request);
+        return buildErrorResponse(HttpStatus.FORBIDDEN, "Access denied", request);
     }
 
     @ExceptionHandler(AuthenticationException.class)
     public ResponseEntity<ErrorResponse> handleAuthentication(
             AuthenticationException ex, HttpServletRequest request) {
-        return buildErrorResponse(HttpStatus.UNAUTHORIZED, "No autenticado", request);
+        return buildErrorResponse(HttpStatus.UNAUTHORIZED, "Not authenticated", request);
     }
 
     @Override
@@ -154,7 +154,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
                 .timestamp(LocalDateTime.now())
                 .status(HttpStatus.BAD_REQUEST.value())
                 .error(HttpStatus.BAD_REQUEST.getReasonPhrase())
-                .message("Error de validación")
+                .message("Validation error")
                 .validationErrors(errors)
                 .path(((ServletWebRequest) request).getRequest().getRequestURI())
                 .build();
@@ -169,7 +169,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             WebRequest request) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body((Object)
                 buildErrorResponse(HttpStatus.BAD_REQUEST,
-                        "Cuerpo de la solicitud inválido o mal formado",
+                        "Invalid or malformed request body",
                         ((ServletWebRequest) request).getRequest()).getBody());
     }
 
@@ -178,7 +178,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             Exception ex, HttpServletRequest request) {
         log.error("Unexpected error: {}", ex.getMessage(), ex);
         return buildErrorResponse(HttpStatus.INTERNAL_SERVER_ERROR,
-                "Ha ocurrido un error inesperado", request);
+                "An unexpected error occurred", request);
     }
 
     private ResponseEntity<ErrorResponse> buildErrorResponse(

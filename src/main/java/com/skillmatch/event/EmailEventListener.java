@@ -17,26 +17,26 @@ public class EmailEventListener {
     @Async
     @EventListener
     public void handleUsuarioRegistrado(UsuarioRegistradoEvent event) {
-        log.info("Enviando email de bienvenida a: {}", event.getEmail());
+        log.info("Sending welcome email to: {}", event.getEmail());
         emailService.sendWelcomeEmail(event.getEmail(), event.getNombre());
     }
 
     @Async
     @EventListener
     public void handleScoreCalculado(ScoreCalculadoEvent event) {
-        log.info("Score calculado para userId={}: {}", event.getUserId(), event.getNuevoScore());
+        log.info("Score calculated for userId={}: {}", event.getUserId(), event.getNuevoScore());
     }
 
     @Async
     @EventListener
     public void handleMatchCandidatoEmpresa(MatchCandidatoEmpresaEvent event) {
-        log.info("Match encontrado para ofertaId={}, candidatos={}", event.getOfertaId(), event.getCandidatos().size());
+        log.info("Match found for offerId={}, candidates={}", event.getOfertaId(), event.getCandidatos().size());
     }
 
     @Async
     @EventListener
     public void handleNotificacionEmail(NotificacionEmailEvent event) {
-        log.info("Notificación email para: {} tipo: {}", event.getDestinatario(), event.getTipo());
-        emailService.sendEmail(event.getDestinatario(), "Notificación SkillMatch", "Tienes una nueva notificación en SkillMatch Platform.");
+        log.info("Email notification for: {} type: {}", event.getDestinatario(), event.getTipo());
+        emailService.sendEmail(event.getDestinatario(), "SkillMatch Notification", "You have a new notification on SkillMatch Platform.");
     }
 }

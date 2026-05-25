@@ -31,7 +31,7 @@ public class JwtAuthenticationEntryPoint implements AuthenticationEntryPoint {
                 .timestamp(LocalDateTime.now())
                 .status(HttpStatus.UNAUTHORIZED.value())
                 .error("Unauthorized")
-                .message("Token de autenticación inválido o ausente")
+                .message("Invalid or missing authentication token")
                 .path(request.getRequestURI())
                 .build();
 

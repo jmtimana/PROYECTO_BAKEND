@@ -40,7 +40,7 @@ public class PistonClient {
                 .bodyToMono(new ParameterizedTypeReference<Map<String, Object>>() {})
                 .timeout(Duration.ofMillis(runTimeoutMs + 2000))
                 .doOnError(e -> log.error("Error executing code in Piston: {}", e.getMessage()))
-                .onErrorMap(e -> new CodeExecutionException("Error ejecutando código en Piston: " + e.getMessage()))
+                .onErrorMap(e -> new CodeExecutionException("Error executing code in Piston: " + e.getMessage()))
                 .toFuture();
     }
 }

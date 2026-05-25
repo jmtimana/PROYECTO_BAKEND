@@ -36,7 +36,7 @@ public class NotificationServiceImpl implements NotificationService {
         eventPublisher.publishEvent(new NotificacionEmailEvent(
                 this, String.valueOf(userId), tipo, Map.of("mensaje", mensaje)));
 
-        log.info("Notificación creada para usuario {}: {}", userId, tipo);
+        log.info("Notification created for user {}: {}", userId, tipo);
     }
 
     @Override
@@ -60,6 +60,6 @@ public class NotificationServiceImpl implements NotificationService {
                 .orElseThrow(() -> new ResourceNotFoundException("Notification", "id", notificationId));
         notification.setLeida(true);
         notificationRepository.save(notification);
-        log.info("Notificación marcada como leída: {}", notificationId);
+        log.info("Notification marked as read: {}", notificationId);
     }
 }

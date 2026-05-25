@@ -18,7 +18,7 @@ public class RegisterRequest {
 
     @NotBlank @Size(min = 8)
     @jakarta.validation.constraints.Pattern(regexp = "^(?=.*[A-Z])(?=.*[0-9]).{8,}$",
-            message = "La contraseña debe tener mínimo 8 caracteres, 1 mayúscula y 1 número")
+            message = "Password must have at least 8 characters, 1 uppercase and 1 number")
     private String password;
 
     @NotBlank

@@ -45,7 +45,7 @@ public class EmpresaServiceImpl implements EmpresaService {
                 .orElseThrow(() -> new ResourceNotFoundException("EmpresaPerfil", "userId", userId));
         empresaMapper.updateEmpresaFromDto(request, empresa);
         empresa = empresaPerfilRepository.save(empresa);
-        log.info("Perfil de empresa actualizado: {}", empresa.getId());
+        log.info("Company profile updated: {}", empresa.getId());
         return empresaMapper.toDto(empresa);
     }
 
@@ -61,7 +61,7 @@ public class EmpresaServiceImpl implements EmpresaService {
                 .web(request.getWeb())
                 .build();
         empresaPerfil = empresaPerfilRepository.save(empresaPerfil);
-        log.info("Perfil de empresa creado para usuario: {}", user.getId());
+        log.info("Company profile created for user: {}", user.getId());
         return empresaPerfil;
     }
 }

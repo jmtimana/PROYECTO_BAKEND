@@ -39,7 +39,7 @@ public class MatchingServiceImpl implements MatchingService {
                 .orElseThrow(() -> new ResourceNotFoundException("OfertaLaboral", "id", ofertaId));
         eventPublisher.publishEvent(new MatchCandidatoEmpresaEvent(
                 this, ofertaId, oferta.getEmpresaUser().getId(), matches));
-        log.info("Match async completado para oferta: {} con {} candidatos", ofertaId, matches.size());
+        log.info("Match async completed for offer: {} with {} candidates", ofertaId, matches.size());
     }
 
     @Override

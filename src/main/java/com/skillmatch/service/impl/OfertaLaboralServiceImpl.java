@@ -53,7 +53,7 @@ public class OfertaLaboralServiceImpl implements OfertaLaboralService {
                 try {
                     predicates.add(cb.equal(root.get("estado"), EstadoOferta.valueOf(estado.toUpperCase())));
                 } catch (IllegalArgumentException e) {
-                    log.warn("Estado de oferta inválido en filtro: {}", estado);
+                    log.warn("Invalid offer status in filter: {}", estado);
                 }
             }
             if (search != null && !search.isEmpty()) {
@@ -89,7 +89,7 @@ public class OfertaLaboralServiceImpl implements OfertaLaboralService {
         }
 
         oferta = ofertaLaboralRepository.save(oferta);
-        log.info("Oferta laboral creada: {} por empresa {}", oferta.getId(), empresaUserId);
+        log.info("Job offer created: {} by company {}", oferta.getId(), empresaUserId);
         return ofertaLaboralMapper.toDto(oferta);
     }
 
@@ -99,7 +99,7 @@ public class OfertaLaboralServiceImpl implements OfertaLaboralService {
                 .orElseThrow(() -> new ResourceNotFoundException("OfertaLaboral", "id", id));
 
         if (!oferta.getEmpresaUser().getId().equals(empresaUserId)) {
-            throw new ForbiddenException("No tienes permisos para modificar esta oferta");
+            throw new ForbiddenException("You do not have permission to modify this offer");
         }
 
         ofertaLaboralMapper.updateOfertaFromDto(request, oferta);
@@ -108,8 +108,8 @@ public class OfertaLaboralServiceImpl implements OfertaLaboralService {
             try {
                 oferta.setEstado(EstadoOferta.valueOf(request.getEstado().toUpperCase()));
             } catch (IllegalArgumentException e) {
-                throw new InvalidOperationException("Estado de oferta inválido: " + request.getEstado()
-                        + ". Valores permitidos: ACTIVA, CERRADA, PAUSADA");
+                throw new InvalidOperationException("Invalid offer status: " + request.getEstado()
+                        + ". Allowed values: ACTIVA, CERRADA, PAUSADA");
             }
         }
         if (request.getHabilidadIds() != null) {
@@ -118,7 +118,7 @@ public class OfertaLaboralServiceImpl implements OfertaLaboralService {
         }
 
         oferta = ofertaLaboralRepository.save(oferta);
-        log.info("Oferta laboral actualizada: {}", id);
+        log.info("Job offer updated: {}", id);
         return ofertaLaboralMapper.toDto(oferta);
     }
 
@@ -128,15 +128,15 @@ public class OfertaLaboralServiceImpl implements OfertaLaboralService {
                 .orElseThrow(() -> new ResourceNotFoundException("OfertaLaboral", "id", id));
 
         if (!oferta.getEmpresaUser().getId().equals(empresaUserId)) {
-            throw new ForbiddenException("No tienes permisos para eliminar esta oferta");
+            throw new ForbiddenException("You do not have permission to delete this offer");
         }
 
         if (postulacionRepository.existsByOfertaLaboralId(id)) {
             throw new InvalidOperationException(
-                    "No se puede eliminar la oferta porque tiene postulaciones activas. Cámbiala a estado CERRADA.");
+                    "Cannot delete the offer because it has active applications. Change its status to CLOSED.");
         }
 
         ofertaLaboralRepository.deleteById(id);
-        log.info("Oferta laboral eliminada: {}", id);
+        log.info("Job offer deleted: {}", id);
     }
 }

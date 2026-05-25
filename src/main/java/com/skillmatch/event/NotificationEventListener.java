@@ -15,21 +15,21 @@ public class NotificationEventListener {
 
     @EventListener
     public void handleScoreCalculado(ScoreCalculadoEvent event) {
-        log.info("Creando notificación de score para userId={}", event.getUserId());
+        log.info("Creating score notification for userId={}", event.getUserId());
         notificationService.createNotification(
                 event.getUserId(),
                 "SCORE_UPDATE",
-                "Tu score ha sido actualizado a: " + String.format("%.2f", event.getNuevoScore())
+                "Your score has been updated to: " + String.format("%.2f", event.getNuevoScore())
         );
     }
 
     @EventListener
     public void handleMatchCandidatoEmpresa(MatchCandidatoEmpresaEvent event) {
-        log.info("Creando notificación de match para empresa userId={}", event.getEmpresaUserId());
+        log.info("Creating match notification for company userId={}", event.getEmpresaUserId());
         notificationService.createNotification(
                 event.getEmpresaUserId(),
                 "MATCH_FOUND",
-                "Se encontraron " + event.getCandidatos().size() + " candidatos para tu oferta."
+                event.getCandidatos().size() + " candidates found for your offer."
         );
     }
 }

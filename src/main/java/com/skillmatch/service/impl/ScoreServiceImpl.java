@@ -65,7 +65,7 @@ public class ScoreServiceImpl implements ScoreService {
 
         eventPublisher.publishEvent(new ScoreCalculadoEvent(this, user.getId(), skillMatchScore, resultado.getEvaluacion().getId()));
 
-        log.info("Score calculado para resultado {}: {}", resultadoId, skillMatchScore);
+        log.info("Score calculated for result {}: {}", resultadoId, skillMatchScore);
 
         return buildScoreResponse(user, evaluacionScore);
     }
@@ -82,7 +82,7 @@ public class ScoreServiceImpl implements ScoreService {
         user.setSkillMatchScore(skillMatchScore);
         userRepository.save(user);
 
-        log.info("Score recalculado para usuario {}: {}", userId, skillMatchScore);
+        log.info("Score recalculated for user {}: {}", userId, skillMatchScore);
 
         return buildScoreResponse(user, promedioEval);
     }

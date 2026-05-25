@@ -44,7 +44,7 @@ public class GithubServiceImpl implements GithubService {
                     .block();
 
             if (response == null) {
-                throw new ExternalServiceException("No se pudo obtener perfil de GitHub");
+                throw new ExternalServiceException("Could not fetch GitHub profile");
             }
 
             String githubUsername = (String) response.get("login");
@@ -53,13 +53,13 @@ public class GithubServiceImpl implements GithubService {
             user.setGithubConnectedAt(LocalDateTime.now());
             userRepository.save(user);
 
-            log.info("GitHub conectado para usuario: {} con username: {}", userId, githubUsername);
+            log.info("GitHub connected for user: {} with username: {}", userId, githubUsername);
 
             return fetchGithubProfile(response);
 
         } catch (Exception e) {
-            log.error("Error conectando GitHub para usuario {}: {}", userId, e.getMessage());
-            throw new ExternalServiceException("Error al conectar con GitHub: " + e.getMessage());
+            log.error("Error connecting GitHub for user {}: {}", userId, e.getMessage());
+            throw new ExternalServiceException("Error connecting to GitHub: " + e.getMessage());
         }
     }
 
@@ -70,7 +70,7 @@ public class GithubServiceImpl implements GithubService {
                 .orElseThrow(() -> new ResourceNotFoundException("User", "id", userId));
 
         if (user.getGithubUsername() == null) {
-            throw new ExternalServiceException("El usuario no tiene GitHub conectado");
+            throw new ExternalServiceException("User does not have GitHub connected");
         }
 
         try {
@@ -81,14 +81,14 @@ public class GithubServiceImpl implements GithubService {
                     .block();
 
             if (response == null) {
-                throw new ExternalServiceException("No se pudo obtener perfil de GitHub");
+                throw new ExternalServiceException("Could not fetch GitHub profile");
             }
 
             return fetchGithubProfile(response);
 
         } catch (Exception e) {
-            log.error("Error obteniendo perfil GitHub para usuario {}: {}", userId, e.getMessage());
-            throw new ExternalServiceException("Error al obtener perfil de GitHub: " + e.getMessage());
+            log.error("Error fetching GitHub profile for user {}: {}", userId, e.getMessage());
+            throw new ExternalServiceException("Error fetching GitHub profile: " + e.getMessage());
         }
     }
 
@@ -99,7 +99,7 @@ public class GithubServiceImpl implements GithubService {
                 .orElseThrow(() -> new ResourceNotFoundException("User", "id", userId));
 
         if (user.getGithubUsername() == null || user.getGithubToken() == null) {
-            log.warn("Usuario {} no tiene GitHub configurado para sync", userId);
+            log.warn("User {} does not have GitHub configured for sync", userId);
             return;
         }
 
@@ -115,10 +115,10 @@ public class GithubServiceImpl implements GithubService {
                 Double score = calcularScoreDesdeResponse(response);
                 user.setGithubScore(score);
                 userRepository.save(user);
-                log.info("GitHub sync completado para usuario {} con score: {}", userId, score);
+                log.info("GitHub sync completed for user {} with score: {}", userId, score);
             }
         } catch (Exception e) {
-            log.error("Error en sync GitHub para usuario {}: {}", userId, e.getMessage());
+            log.error("Error in GitHub sync for user {}: {}", userId, e.getMessage());
         }
     }
 
@@ -146,7 +146,7 @@ public class GithubServiceImpl implements GithubService {
             return score;
 
         } catch (Exception e) {
-            log.error("Error calculando GitHub score para usuario {}: {}", userId, e.getMessage());
+            log.error("Error calculating GitHub score for user {}: {}", userId, e.getMessage());
             return user.getGithubScore() != null ? user.getGithubScore() : 0.0;
         }
     }
@@ -154,7 +154,7 @@ public class GithubServiceImpl implements GithubService {
     private GithubProfileResponse fetchGithubProfile(Map<String, Object> response) {
         String reposUrlRaw = (String) response.get("repos_url");
         if (reposUrlRaw == null) {
-            log.warn("repos_url no encontrado en respuesta de GitHub");
+            log.warn("repos_url not found in GitHub response");
             return GithubProfileResponse.builder()
                     .githubUsername((String) response.get("login"))
                     .repos(List.of())

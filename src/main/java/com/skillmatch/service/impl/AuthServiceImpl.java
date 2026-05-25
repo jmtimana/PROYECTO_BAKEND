@@ -54,7 +54,7 @@ public class AuthServiceImpl implements AuthService {
     @Override
     public AuthResponse register(RegisterRequest request) {
         if (userRepository.existsByEmail(request.getEmail())) {
-            throw new DuplicateResourceException("El email ya está registrado: " + request.getEmail());
+            throw new DuplicateResourceException("Email already registered: " + request.getEmail());
         }
 
         TipoUsuario tipo = TipoUsuario.valueOf(request.getTipo().toUpperCase());
@@ -86,7 +86,7 @@ public class AuthServiceImpl implements AuthService {
 
         eventPublisher.publishEvent(new UsuarioRegistradoEvent(this, user.getId(), user.getEmail(), user.getNombre(), user.getTipo().name()));
 
-        log.info("Usuario registrado exitosamente: {}", user.getEmail());
+        log.info("User registered successfully: {}", user.getEmail());
 
         return AuthResponse.builder()
                 .accessToken(accessToken)
@@ -114,7 +114,7 @@ public class AuthServiceImpl implements AuthService {
         String accessToken = jwtTokenProvider.generateAccessToken(userDetails);
         String refreshTokenStr = createRefreshToken(user);
 
-        log.info("Usuario autenticado: {}", user.getEmail());
+        log.info("User authenticated: {}", user.getEmail());
 
         return AuthResponse.builder()
                 .accessToken(accessToken)
@@ -131,21 +131,21 @@ public class AuthServiceImpl implements AuthService {
     @Override
     public AuthResponse refresh(RefreshTokenRequest request) {
         RefreshToken refreshToken = refreshTokenRepository.findByToken(request.getRefreshToken())
-                .orElseThrow(() -> new InvalidTokenException("Refresh token no encontrado"));
+                .orElseThrow(() -> new InvalidTokenException("Refresh token not found"));
 
         if (refreshToken.getRevoked()) {
-            throw new InvalidTokenException("Refresh token ya fue revocado");
+            throw new InvalidTokenException("Refresh token has already been revoked");
         }
 
         if (refreshToken.getExpiresAt().isBefore(LocalDateTime.now())) {
-            throw new TokenExpiredException("Refresh token ha expirado");
+            throw new TokenExpiredException("Refresh token has expired");
         }
 
         User user = refreshToken.getUser();
         CustomUserDetails userDetails = new CustomUserDetails(user);
         String newAccessToken = jwtTokenProvider.generateAccessToken(userDetails);
 
-        log.info("Token refrescado para usuario: {}", user.getEmail());
+        log.info("Token refreshed for user: {}", user.getEmail());
 
         return AuthResponse.builder()
                 .accessToken(newAccessToken)
@@ -162,7 +162,7 @@ public class AuthServiceImpl implements AuthService {
     @Override
     public void logout(Long userId) {
         refreshTokenRepository.revokeByUserId(userId);
-        log.info("Sesión cerrada para usuario: {}", userId);
+        log.info("Session closed for user: {}", userId);
     }
 
     private String createRefreshToken(User user) {
