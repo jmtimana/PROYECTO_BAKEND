@@ -53,6 +53,14 @@ public class RespuestaServiceImpl implements RespuestaService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("User", "id", userId));
 
+        int nuevoIntento = respuestaRepository.findByPreguntaIdAndUserIdAndEvaluacionId(
+                request.getPreguntaId(), userId, request.getEvaluacionId())
+                .map(r -> r.getIntentos() + 1)
+                .orElse(1);
+
+        resultado.setIntentos(resultado.getIntentos() != null ? resultado.getIntentos() + 1 : 1);
+        resultadoRepository.save(resultado);
+
         Respuesta respuesta = Respuesta.builder()
                 .user(user)
                 .pregunta(pregunta)
@@ -60,7 +68,7 @@ public class RespuestaServiceImpl implements RespuestaService {
                 .codigoEnviado(request.getCodigo())
                 .lenguaje(request.getLenguaje())
                 .estado("PENDIENTE")
-                .intentos(0)
+                .intentos(nuevoIntento)
                 .build();
 
         respuesta = respuestaRepository.save(respuesta);

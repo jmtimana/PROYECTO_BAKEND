@@ -6,6 +6,8 @@ import com.skillmatch.exception.ResourceNotFoundException;
 import com.skillmatch.model.entity.Resultado;
 import com.skillmatch.model.entity.User;
 import com.skillmatch.model.enums.EstadoEvaluacion;
+import com.skillmatch.repository.PreguntaRepository;
+import com.skillmatch.repository.RespuestaRepository;
 import com.skillmatch.repository.ResultadoRepository;
 import com.skillmatch.repository.UserRepository;
 import com.skillmatch.service.ScoreService;
@@ -25,6 +27,8 @@ public class ScoreServiceImpl implements ScoreService {
 
     private final ResultadoRepository resultadoRepository;
     private final UserRepository userRepository;
+    private final PreguntaRepository preguntaRepository;
+    private final RespuestaRepository respuestaRepository;
     private final ApplicationEventPublisher eventPublisher;
 
     @Override
@@ -40,8 +44,16 @@ public class ScoreServiceImpl implements ScoreService {
         double evaluacionScore = porcentaje / 100.0;
 
         resultado.setPorcentaje(porcentaje);
-        resultado.setEstado(EstadoEvaluacion.COMPLETADA);
-        resultado.setFechaFin(java.time.LocalDateTime.now());
+
+        int totalPreguntas = preguntaRepository.countByEvaluacionId(resultado.getEvaluacion().getId());
+        int respondidas = respuestaRepository.countByEvaluacionIdAndUserId(
+                resultado.getEvaluacion().getId(), resultado.getUser().getId());
+
+        if (respondidas >= totalPreguntas) {
+            resultado.setEstado(EstadoEvaluacion.COMPLETADA);
+            resultado.setFechaFin(java.time.LocalDateTime.now());
+        }
+
         resultadoRepository.save(resultado);
 
         User user = resultado.getUser();
@@ -99,19 +111,18 @@ public class ScoreServiceImpl implements ScoreService {
     private ScoreResponse buildScoreResponse(User user, Double evaluacionScore) {
         Double skillScore = user.getSkillMatchScore() != null ? user.getSkillMatchScore() : 0.0;
         Double githubScore = user.getGithubScore() != null ? user.getGithubScore() : 0.0;
-        Double totalScore = (skillScore * 0.7) + (githubScore * 0.3);
 
         String nivel;
-        if (totalScore >= 0.8) nivel = "EXCELENTE";
-        else if (totalScore >= 0.6) nivel = "BUENO";
-        else if (totalScore >= 0.4) nivel = "REGULAR";
+        if (skillScore >= 0.8) nivel = "EXCELENTE";
+        else if (skillScore >= 0.6) nivel = "BUENO";
+        else if (skillScore >= 0.4) nivel = "REGULAR";
         else nivel = "BASICO";
 
         return ScoreResponse.builder()
                 .userId(user.getId())
                 .skillMatchScore(skillScore)
                 .githubScore(githubScore)
-                .totalScore(totalScore)
+                .totalScore(skillScore)
                 .nivel(nivel)
                 .build();
     }

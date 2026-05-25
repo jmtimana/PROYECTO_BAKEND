@@ -18,7 +18,7 @@ public class EmailEventListener {
     @EventListener
     public void handleUsuarioRegistrado(UsuarioRegistradoEvent event) {
         log.info("Enviando email de bienvenida a: {}", event.getEmail());
-        emailService.sendWelcomeEmail(event.getEmail(), event.getEmail());
+        emailService.sendWelcomeEmail(event.getEmail(), event.getNombre());
     }
 
     @Async

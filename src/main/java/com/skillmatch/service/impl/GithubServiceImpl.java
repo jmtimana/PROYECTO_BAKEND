@@ -15,6 +15,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.reactive.function.client.WebClient;
 
+import org.springframework.core.ParameterizedTypeReference;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
@@ -35,11 +36,11 @@ public class GithubServiceImpl implements GithubService {
                 .orElseThrow(() -> new ResourceNotFoundException("User", "id", userId));
 
         try {
-            Map response = githubWebClient.get()
+            Map<String, Object> response = githubWebClient.get()
                     .uri("/user")
                     .header("Authorization", "Bearer " + request.getGithubToken())
                     .retrieve()
-                    .bodyToMono(Map.class)
+                    .bodyToMono(new ParameterizedTypeReference<Map<String, Object>>() {})
                     .block();
 
             if (response == null) {
@@ -73,10 +74,10 @@ public class GithubServiceImpl implements GithubService {
         }
 
         try {
-            Map response = githubWebClient.get()
+            Map<String, Object> response = githubWebClient.get()
                     .uri("/users/" + user.getGithubUsername())
                     .retrieve()
-                    .bodyToMono(Map.class)
+                    .bodyToMono(new ParameterizedTypeReference<Map<String, Object>>() {})
                     .block();
 
             if (response == null) {
@@ -103,11 +104,11 @@ public class GithubServiceImpl implements GithubService {
         }
 
         try {
-            Map response = githubWebClient.get()
+            Map<String, Object> response = githubWebClient.get()
                     .uri("/users/" + user.getGithubUsername())
                     .header("Authorization", "Bearer " + user.getGithubToken())
                     .retrieve()
-                    .bodyToMono(Map.class)
+                    .bodyToMono(new ParameterizedTypeReference<Map<String, Object>>() {})
                     .block();
 
             if (response != null) {
@@ -131,10 +132,10 @@ public class GithubServiceImpl implements GithubService {
         }
 
         try {
-            Map response = githubWebClient.get()
+            Map<String, Object> response = githubWebClient.get()
                     .uri("/users/" + user.getGithubUsername())
                     .retrieve()
-                    .bodyToMono(Map.class)
+                    .bodyToMono(new ParameterizedTypeReference<Map<String, Object>>() {})
                     .block();
 
             if (response == null) return 0.0;
@@ -150,16 +151,23 @@ public class GithubServiceImpl implements GithubService {
         }
     }
 
-    @SuppressWarnings("unchecked")
-    private GithubProfileResponse fetchGithubProfile(Map response) {
-        String reposUrl = ((String) response.get("repos_url")).replace("https://api.github.com", "");
+    private GithubProfileResponse fetchGithubProfile(Map<String, Object> response) {
+        String reposUrlRaw = (String) response.get("repos_url");
+        if (reposUrlRaw == null) {
+            log.warn("repos_url no encontrado en respuesta de GitHub");
+            return GithubProfileResponse.builder()
+                    .githubUsername((String) response.get("login"))
+                    .repos(List.of())
+                    .build();
+        }
+        String reposUrl = reposUrlRaw.replace("https://api.github.com", "");
 
-        List<Map> reposData;
+        List<Map<String, Object>> reposData;
         try {
             reposData = githubWebClient.get()
                     .uri(reposUrl + "?sort=updated&per_page=10")
                     .retrieve()
-                    .bodyToMono(List.class)
+                    .bodyToMono(new ParameterizedTypeReference<List<Map<String, Object>>>() {})
                     .block();
         } catch (Exception e) {
             reposData = List.of();
@@ -194,7 +202,7 @@ public class GithubServiceImpl implements GithubService {
                 .build();
     }
 
-    private Double calcularScoreDesdeResponse(Map response) {
+    private Double calcularScoreDesdeResponse(Map<String, Object> response) {
         int publicRepos = response.get("public_repos") != null
                 ? ((Number) response.get("public_repos")).intValue() : 0;
         int followers = response.get("followers") != null

@@ -18,7 +18,8 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @Builder
 @Entity
-@Table(name = "postulaciones")
+@Table(name = "postulaciones",
+        uniqueConstraints = @UniqueConstraint(columnNames = {"user_id", "oferta_laboral_id"}))
 public class Postulacion {
 
     @Id

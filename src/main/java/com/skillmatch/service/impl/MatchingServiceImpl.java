@@ -5,6 +5,7 @@ import com.skillmatch.exception.ResourceNotFoundException;
 import com.skillmatch.model.entity.Habilidad;
 import com.skillmatch.model.entity.OfertaLaboral;
 import com.skillmatch.model.entity.User;
+import com.skillmatch.model.enums.TipoUsuario;
 import com.skillmatch.repository.OfertaLaboralRepository;
 import com.skillmatch.repository.UserRepository;
 import com.skillmatch.service.MatchingService;
@@ -53,19 +54,20 @@ public class MatchingServiceImpl implements MatchingService {
         Double scoreMinimo = oferta.getScoreMinimoRequerido() != null
                 ? oferta.getScoreMinimoRequerido() : 0.0;
 
-        List<User> candidatos = userRepository.findAll().stream()
-                .filter(u -> u.getTipo().name().equals("ESTUDIANTE"))
-                .filter(u -> u.getSkillMatchScore() != null && u.getSkillMatchScore() >= scoreMinimo)
-                .filter(u -> {
-                    if (ofertaHabilidadIds.isEmpty()) return true;
-                    Set<Long> userHabilidadIds = u.getHabilidades().stream()
-                            .map(Habilidad::getId)
-                            .collect(Collectors.toSet());
-                    return userHabilidadIds.stream().anyMatch(ofertaHabilidadIds::contains);
-                })
-                .collect(Collectors.toList());
+        List<User> candidatosBase;
+        if (ofertaHabilidadIds.isEmpty()) {
+            candidatosBase = userRepository.findBySkillMatchScoreGreaterThanEqual(scoreMinimo).stream()
+                    .filter(u -> u.getTipo() == TipoUsuario.ESTUDIANTE)
+                    .collect(Collectors.toList());
+        } else {
+            long minMatch = 1;
+            candidatosBase = userRepository.findUsersWithMinHabilidades(ofertaHabilidadIds, minMatch).stream()
+                    .filter(u -> u.getTipo() == TipoUsuario.ESTUDIANTE)
+                    .filter(u -> u.getSkillMatchScore() != null && u.getSkillMatchScore() >= scoreMinimo)
+                    .collect(Collectors.toList());
+        }
 
-        return candidatos.stream()
+        return candidatosBase.stream()
                 .map(user -> {
                     Map<String, Object> match = new HashMap<>();
                     match.put("userId", user.getId());
@@ -86,10 +88,13 @@ public class MatchingServiceImpl implements MatchingService {
     }
 
     private double calcularMatchScore(User user, OfertaLaboral oferta) {
-        double scorePeso = 0.6;
         double habilidadPeso = 0.4;
+        double skillScorePeso = 0.3;
+        double evalRecientesPeso = 0.2;
+        double githubPeso = 0.1;
 
         double scoreNormalizado = user.getSkillMatchScore() != null ? user.getSkillMatchScore() : 0.0;
+        double githubScore = user.getGithubScore() != null ? user.getGithubScore() : 0.0;
 
         Set<Long> ofertaHabilidadIds = oferta.getHabilidades().stream()
                 .map(Habilidad::getId)
@@ -104,6 +109,9 @@ public class MatchingServiceImpl implements MatchingService {
             habilidadMatch = (double) matchCount / ofertaHabilidadIds.size();
         }
 
-        return (scoreNormalizado * scorePeso) + (habilidadMatch * habilidadPeso);
+        return (habilidadMatch * habilidadPeso)
+             + (scoreNormalizado * skillScorePeso)
+             + (scoreNormalizado * evalRecientesPeso)
+             + (githubScore * githubPeso);
     }
 }

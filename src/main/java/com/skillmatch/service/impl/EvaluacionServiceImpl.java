@@ -113,7 +113,7 @@ public class EvaluacionServiceImpl implements EvaluacionService {
         Evaluacion evaluacion = evaluacionRepository.findById(evaluacionId)
                 .orElseThrow(() -> new ResourceNotFoundException("Evaluacion", "id", evaluacionId));
 
-        if (!evaluacion.getActiva()) {
+        if (!Boolean.TRUE.equals(evaluacion.getActiva())) {
             throw new EvaluacionAlreadyStartedException("La evaluación no está activa");
         }
 

@@ -79,10 +79,12 @@ public class AuthServiceImpl implements AuthService {
         }
 
         CustomUserDetails userDetails = new CustomUserDetails(user);
+        refreshTokenRepository.revokeByUserId(user.getId());
+
         String accessToken = jwtTokenProvider.generateAccessToken(userDetails);
         String refreshTokenStr = createRefreshToken(user);
 
-        eventPublisher.publishEvent(new UsuarioRegistradoEvent(this, user.getId(), user.getEmail(), user.getTipo().name()));
+        eventPublisher.publishEvent(new UsuarioRegistradoEvent(this, user.getId(), user.getEmail(), user.getNombre(), user.getTipo().name()));
 
         log.info("Usuario registrado exitosamente: {}", user.getEmail());
 
@@ -106,6 +108,8 @@ public class AuthServiceImpl implements AuthService {
         CustomUserDetails userDetails = (CustomUserDetails) authentication.getPrincipal();
         User user = userRepository.findById(userDetails.getId())
                 .orElseThrow(() -> new ResourceNotFoundException("User", "id", userDetails.getId()));
+
+        refreshTokenRepository.revokeByUserId(user.getId());
 
         String accessToken = jwtTokenProvider.generateAccessToken(userDetails);
         String refreshTokenStr = createRefreshToken(user);

@@ -44,7 +44,7 @@ public class PistonExecutionServiceImpl implements PistonExecutionService {
             Long memoriaKb = 0L;
 
             if (result.containsKey("run")) {
-                Map runResult = (Map) result.get("run");
+                Map<String, Object> runResult = (Map<String, Object>) result.get("run");
                 output = (String) runResult.getOrDefault("output", "");
                 Number time = (Number) runResult.get("time");
                 tiempoMs = time != null ? (long) (time.doubleValue() * 1000) : 0L;
@@ -79,8 +79,8 @@ public class PistonExecutionServiceImpl implements PistonExecutionService {
     public Map<String, Object> ejecutar(String codigo, String lenguaje, String stdin) {
         try {
             String version = obtenerVersion(lenguaje);
-            CompletableFuture<Map> future = pistonClient.executeCode(lenguaje, version, codigo, stdin);
-            Map result = future.get();
+            CompletableFuture<Map<String, Object>> future = pistonClient.executeCode(lenguaje, version, codigo, stdin);
+            Map<String, Object> result = future.get();
             return result;
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();

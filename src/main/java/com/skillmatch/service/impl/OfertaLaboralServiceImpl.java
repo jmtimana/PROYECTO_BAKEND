@@ -6,6 +6,7 @@ import com.skillmatch.dto.response.OfertaLaboralDetailResponse;
 import com.skillmatch.dto.response.OfertaLaboralResponse;
 import com.skillmatch.dto.mapper.OfertaLaboralMapper;
 import com.skillmatch.exception.ForbiddenException;
+import com.skillmatch.exception.InvalidOperationException;
 import com.skillmatch.exception.ResourceNotFoundException;
 import com.skillmatch.model.entity.Habilidad;
 import com.skillmatch.model.entity.OfertaLaboral;
@@ -13,6 +14,7 @@ import com.skillmatch.model.entity.User;
 import com.skillmatch.model.enums.EstadoOferta;
 import com.skillmatch.repository.HabilidadRepository;
 import com.skillmatch.repository.OfertaLaboralRepository;
+import com.skillmatch.repository.PostulacionRepository;
 import com.skillmatch.repository.UserRepository;
 import com.skillmatch.service.OfertaLaboralService;
 import jakarta.persistence.criteria.Predicate;
@@ -38,6 +40,7 @@ public class OfertaLaboralServiceImpl implements OfertaLaboralService {
     private final OfertaLaboralRepository ofertaLaboralRepository;
     private final UserRepository userRepository;
     private final HabilidadRepository habilidadRepository;
+    private final PostulacionRepository postulacionRepository;
     private final OfertaLaboralMapper ofertaLaboralMapper;
 
     @Override
@@ -47,7 +50,11 @@ public class OfertaLaboralServiceImpl implements OfertaLaboralService {
             List<Predicate> predicates = new ArrayList<>();
 
             if (estado != null && !estado.isEmpty()) {
-                predicates.add(cb.equal(root.get("estado"), EstadoOferta.valueOf(estado.toUpperCase())));
+                try {
+                    predicates.add(cb.equal(root.get("estado"), EstadoOferta.valueOf(estado.toUpperCase())));
+                } catch (IllegalArgumentException e) {
+                    log.warn("Estado de oferta inválido en filtro: {}", estado);
+                }
             }
             if (search != null && !search.isEmpty()) {
                 predicates.add(cb.like(cb.lower(root.get("titulo")), "%" + search.toLowerCase() + "%"));
@@ -98,7 +105,12 @@ public class OfertaLaboralServiceImpl implements OfertaLaboralService {
         ofertaLaboralMapper.updateOfertaFromDto(request, oferta);
 
         if (request.getEstado() != null) {
-            oferta.setEstado(EstadoOferta.valueOf(request.getEstado().toUpperCase()));
+            try {
+                oferta.setEstado(EstadoOferta.valueOf(request.getEstado().toUpperCase()));
+            } catch (IllegalArgumentException e) {
+                throw new InvalidOperationException("Estado de oferta inválido: " + request.getEstado()
+                        + ". Valores permitidos: ACTIVA, CERRADA, PAUSADA");
+            }
         }
         if (request.getHabilidadIds() != null) {
             Set<Habilidad> habilidades = new HashSet<>(habilidadRepository.findAllById(request.getHabilidadIds()));
@@ -117,6 +129,11 @@ public class OfertaLaboralServiceImpl implements OfertaLaboralService {
 
         if (!oferta.getEmpresaUser().getId().equals(empresaUserId)) {
             throw new ForbiddenException("No tienes permisos para eliminar esta oferta");
+        }
+
+        if (postulacionRepository.existsByOfertaLaboralId(id)) {
+            throw new InvalidOperationException(
+                    "No se puede eliminar la oferta porque tiene postulaciones activas. Cámbiala a estado CERRADA.");
         }
 
         ofertaLaboralRepository.deleteById(id);

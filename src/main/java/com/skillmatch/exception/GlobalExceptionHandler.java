@@ -158,7 +158,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
                 .validationErrors(errors)
                 .path(((ServletWebRequest) request).getRequest().getRequestURI())
                 .build();
-        return new ResponseEntity<>(error, HttpStatus.BAD_REQUEST);
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body((Object) error);
     }
 
     @Override
@@ -167,11 +167,10 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             HttpHeaders headers,
             HttpStatusCode status,
             WebRequest request) {
-        return new ResponseEntity<>(
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body((Object)
                 buildErrorResponse(HttpStatus.BAD_REQUEST,
                         "Cuerpo de la solicitud inválido o mal formado",
-                        ((ServletWebRequest) request).getRequest()),
-                HttpStatus.BAD_REQUEST);
+                        ((ServletWebRequest) request).getRequest()).getBody());
     }
 
     @ExceptionHandler(Exception.class)
