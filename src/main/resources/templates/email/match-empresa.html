@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>Match Encontrado</title></head>
+<body style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
+    <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 30px; border-radius: 10px; text-align: center;">
+        <h1>Nuevos Candidatos Encontrados</h1>
+    </div>
+    <div style="padding: 30px; background: #f9f9f9; border-radius: 0 0 10px 10px;">
+        <p>Hola <span th:text="${empresaNombre}">Empresa</span>,</p>
+        <p>Se encontraron <strong th:text="${candidatosCount}">0</strong> candidatos para tu oferta: <strong th:text="${ofertaTitulo}">Oferta</strong></p>
+        <p>Revisa los perfiles en la plataforma y contacta a los mejores talentos.</p>
+        <p>Equipo SkillMatch</p>
+    </div>
+</body>
+</html>
