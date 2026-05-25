@@ -21,14 +21,14 @@ public class EvaluacionEventListener {
     @Async
     @EventListener
     public void handleEvaluacionEnviada(EvaluacionEnviadaEvent event) {
-        log.info("Procesando evaluación enviada: respuestaId={}", event.getRespuestaId());
+        log.info("Processing submitted evaluation: respuestaId={}", event.getRespuestaId());
         pistonExecutionService.ejecutarAsync(event.getRespuestaId());
     }
 
     @Async
     @EventListener
     public void handleEvaluacionCompletada(EvaluacionCompletadaEvent event) {
-        log.info("Evaluación completada: respuestaId={}, esCorrecta={}", event.getRespuestaId(), event.isEsCorrecta());
+        log.info("Evaluation completed: respuestaId={}, correct={}", event.getRespuestaId(), event.isEsCorrecta());
         resultadoService.verificarCompletitud(event.getEvaluacionId(), event.getUserId());
         scoreService.recalcular(event.getUserId());
     }

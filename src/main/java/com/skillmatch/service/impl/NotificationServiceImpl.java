@@ -3,18 +3,16 @@ package com.skillmatch.service.impl;
 import com.skillmatch.dto.response.NotificationResponse;
 import com.skillmatch.event.NotificacionEmailEvent;
 import com.skillmatch.exception.ResourceNotFoundException;
+import com.skillmatch.model.entity.Notification;
+import com.skillmatch.repository.NotificationRepository;
 import com.skillmatch.service.NotificationService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -22,54 +20,46 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class NotificationServiceImpl implements NotificationService {
 
+    private final NotificationRepository notificationRepository;
     private final ApplicationEventPublisher eventPublisher;
-    private final Map<Long, List<InternalNotification>> notificationsStore = new ConcurrentHashMap<>();
-    private final AtomicLong idCounter = new AtomicLong(1);
 
     @Override
     public void createNotification(Long userId, String tipo, String mensaje) {
-        InternalNotification notification = new InternalNotification(
-                idCounter.getAndIncrement(), userId, tipo, mensaje, false, LocalDateTime.now());
+        Notification notification = Notification.builder()
+                .userId(userId)
+                .tipo(tipo)
+                .mensaje(mensaje)
+                .build();
 
-        notificationsStore.computeIfAbsent(userId, k -> new ArrayList<>()).add(notification);
+        notification = notificationRepository.save(notification);
 
         eventPublisher.publishEvent(new NotificacionEmailEvent(
                 this, String.valueOf(userId), tipo, Map.of("mensaje", mensaje)));
 
-        log.info("Notificación creada para usuario {}: {}", userId, tipo);
+        log.info("Notification created for user {}: {}", userId, tipo);
     }
 
     @Override
     public List<NotificationResponse> getNotifications(Long userId) {
-        return notificationsStore.getOrDefault(userId, new ArrayList<>())
+        return notificationRepository.findByUserIdOrderByCreatedAtDesc(userId)
                 .stream()
                 .map(n -> NotificationResponse.builder()
-                        .id(n.id())
-                        .userId(n.userId())
-                        .tipo(n.tipo())
-                        .mensaje(n.mensaje())
-                        .leida(n.leida())
-                        .createdAt(n.createdAt())
+                        .id(n.getId())
+                        .userId(n.getUserId())
+                        .tipo(n.getTipo())
+                        .mensaje(n.getMensaje())
+                        .leida(n.isLeida())
+                        .createdAt(n.getCreatedAt())
                         .build())
                 .collect(Collectors.toList());
     }
 
     @Override
     public void markAsRead(Long notificationId) {
-        for (List<InternalNotification> notifications : notificationsStore.values()) {
-            for (int i = 0; i < notifications.size(); i++) {
-                if (notifications.get(i).id().equals(notificationId)) {
-                    InternalNotification n = notifications.get(i);
-                    notifications.set(i, new InternalNotification(
-                            n.id(), n.userId(), n.tipo(), n.mensaje(), true, n.createdAt()));
-                    log.info("Notificación marcada como leída: {}", notificationId);
-                    return;
-                }
-            }
-        }
-        throw new ResourceNotFoundException("Notification", "id", notificationId);
+        Notification notification = notificationRepository.findById(notificationId)
+                .orElseThrow(() -> new ResourceNotFoundException("Notification", "id", notificationId));
+        notification.setLeida(true);
+        notificationRepository.save(notification);
+        log.info("Notification marked as read: {}", notificationId);
     }
-
-    private record InternalNotification(Long id, Long userId, String tipo, String mensaje,
-                                        Boolean leida, LocalDateTime createdAt) {}
 }

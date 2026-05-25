@@ -5,6 +5,7 @@ import com.skillmatch.exception.ExternalServiceException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
 
@@ -23,7 +24,7 @@ public class PistonClient {
     @Value("${app.piston.run-timeout-ms:10000}")
     private long runTimeoutMs;
 
-    public CompletableFuture<Map> executeCode(String language, String version, String code, String stdin) {
+    public CompletableFuture<Map<String, Object>> executeCode(String language, String version, String code, String stdin) {
         Map<String, Object> request = Map.of(
                 "language", language,
                 "version", version,
@@ -36,10 +37,10 @@ public class PistonClient {
                 .uri("/execute")
                 .bodyValue(request)
                 .retrieve()
-                .bodyToMono(Map.class)
+                .bodyToMono(new ParameterizedTypeReference<Map<String, Object>>() {})
                 .timeout(Duration.ofMillis(runTimeoutMs + 2000))
                 .doOnError(e -> log.error("Error executing code in Piston: {}", e.getMessage()))
-                .onErrorMap(e -> new CodeExecutionException("Error ejecutando código en Piston: " + e.getMessage()))
+                .onErrorMap(e -> new CodeExecutionException("Error executing code in Piston: " + e.getMessage()))
                 .toFuture();
     }
 }

@@ -34,7 +34,7 @@ public class PreguntaServiceImpl implements PreguntaService {
         pregunta.setEvaluacion(evaluacion);
 
         pregunta = preguntaRepository.save(pregunta);
-        log.info("Pregunta creada: {} en evaluación {}", pregunta.getId(), evaluacionId);
+        log.info("Question created: {} in evaluation {}", pregunta.getId(), evaluacionId);
         return preguntaMapper.toDto(pregunta);
     }
 
@@ -45,7 +45,7 @@ public class PreguntaServiceImpl implements PreguntaService {
 
         preguntaMapper.updatePreguntaFromDto(request, pregunta);
         pregunta = preguntaRepository.save(pregunta);
-        log.info("Pregunta actualizada: {}", id);
+        log.info("Question updated: {}", id);
         return preguntaMapper.toDto(pregunta);
     }
 
@@ -55,6 +55,6 @@ public class PreguntaServiceImpl implements PreguntaService {
             throw new ResourceNotFoundException("Pregunta", "id", id);
         }
         preguntaRepository.deleteById(id);
-        log.info("Pregunta eliminada: {}", id);
+        log.info("Question deleted: {}", id);
     }
 }

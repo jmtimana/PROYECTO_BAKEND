@@ -48,10 +48,18 @@ public class RespuestaServiceImpl implements RespuestaService {
 
         Resultado resultado = resultadoRepository.findByEvaluacionIdAndUserIdAndEstado(
                         request.getEvaluacionId(), userId, EstadoEvaluacion.EN_PROGRESO)
-                .orElseThrow(() -> new InvalidOperationException("No hay una evaluación en progreso"));
+                .orElseThrow(() -> new InvalidOperationException("There is no evaluation in progress"));
 
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("User", "id", userId));
+
+        int nuevoIntento = respuestaRepository.findByPreguntaIdAndUserIdAndEvaluacionId(
+                request.getPreguntaId(), userId, request.getEvaluacionId())
+                .map(r -> r.getIntentos() + 1)
+                .orElse(1);
+
+        resultado.setIntentos(resultado.getIntentos() != null ? resultado.getIntentos() + 1 : 1);
+        resultadoRepository.save(resultado);
 
         Respuesta respuesta = Respuesta.builder()
                 .user(user)
@@ -60,7 +68,7 @@ public class RespuestaServiceImpl implements RespuestaService {
                 .codigoEnviado(request.getCodigo())
                 .lenguaje(request.getLenguaje())
                 .estado("PENDIENTE")
-                .intentos(0)
+                .intentos(nuevoIntento)
                 .build();
 
         respuesta = respuestaRepository.save(respuesta);
@@ -68,7 +76,7 @@ public class RespuestaServiceImpl implements RespuestaService {
         eventPublisher.publishEvent(new EvaluacionEnviadaEvent(
                 this, respuesta.getId(), pregunta.getId(), request.getCodigo(), request.getLenguaje()));
 
-        log.info("Respuesta enviada: {} por usuario {}", respuesta.getId(), userId);
+        log.info("Answer submitted: {} by user {}", respuesta.getId(), userId);
         return respuestaMapper.toDto(respuesta);
     }
 }

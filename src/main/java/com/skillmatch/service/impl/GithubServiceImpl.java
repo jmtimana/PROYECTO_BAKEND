@@ -15,6 +15,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.reactive.function.client.WebClient;
 
+import org.springframework.core.ParameterizedTypeReference;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
@@ -35,15 +36,15 @@ public class GithubServiceImpl implements GithubService {
                 .orElseThrow(() -> new ResourceNotFoundException("User", "id", userId));
 
         try {
-            Map response = githubWebClient.get()
+            Map<String, Object> response = githubWebClient.get()
                     .uri("/user")
                     .header("Authorization", "Bearer " + request.getGithubToken())
                     .retrieve()
-                    .bodyToMono(Map.class)
+                    .bodyToMono(new ParameterizedTypeReference<Map<String, Object>>() {})
                     .block();
 
             if (response == null) {
-                throw new ExternalServiceException("No se pudo obtener perfil de GitHub");
+                throw new ExternalServiceException("Could not fetch GitHub profile");
             }
 
             String githubUsername = (String) response.get("login");
@@ -52,13 +53,13 @@ public class GithubServiceImpl implements GithubService {
             user.setGithubConnectedAt(LocalDateTime.now());
             userRepository.save(user);
 
-            log.info("GitHub conectado para usuario: {} con username: {}", userId, githubUsername);
+            log.info("GitHub connected for user: {} with username: {}", userId, githubUsername);
 
             return fetchGithubProfile(response);
 
         } catch (Exception e) {
-            log.error("Error conectando GitHub para usuario {}: {}", userId, e.getMessage());
-            throw new ExternalServiceException("Error al conectar con GitHub: " + e.getMessage());
+            log.error("Error connecting GitHub for user {}: {}", userId, e.getMessage());
+            throw new ExternalServiceException("Error connecting to GitHub: " + e.getMessage());
         }
     }
 
@@ -69,25 +70,25 @@ public class GithubServiceImpl implements GithubService {
                 .orElseThrow(() -> new ResourceNotFoundException("User", "id", userId));
 
         if (user.getGithubUsername() == null) {
-            throw new ExternalServiceException("El usuario no tiene GitHub conectado");
+            throw new ExternalServiceException("User does not have GitHub connected");
         }
 
         try {
-            Map response = githubWebClient.get()
+            Map<String, Object> response = githubWebClient.get()
                     .uri("/users/" + user.getGithubUsername())
                     .retrieve()
-                    .bodyToMono(Map.class)
+                    .bodyToMono(new ParameterizedTypeReference<Map<String, Object>>() {})
                     .block();
 
             if (response == null) {
-                throw new ExternalServiceException("No se pudo obtener perfil de GitHub");
+                throw new ExternalServiceException("Could not fetch GitHub profile");
             }
 
             return fetchGithubProfile(response);
 
         } catch (Exception e) {
-            log.error("Error obteniendo perfil GitHub para usuario {}: {}", userId, e.getMessage());
-            throw new ExternalServiceException("Error al obtener perfil de GitHub: " + e.getMessage());
+            log.error("Error fetching GitHub profile for user {}: {}", userId, e.getMessage());
+            throw new ExternalServiceException("Error fetching GitHub profile: " + e.getMessage());
         }
     }
 
@@ -98,26 +99,26 @@ public class GithubServiceImpl implements GithubService {
                 .orElseThrow(() -> new ResourceNotFoundException("User", "id", userId));
 
         if (user.getGithubUsername() == null || user.getGithubToken() == null) {
-            log.warn("Usuario {} no tiene GitHub configurado para sync", userId);
+            log.warn("User {} does not have GitHub configured for sync", userId);
             return;
         }
 
         try {
-            Map response = githubWebClient.get()
+            Map<String, Object> response = githubWebClient.get()
                     .uri("/users/" + user.getGithubUsername())
                     .header("Authorization", "Bearer " + user.getGithubToken())
                     .retrieve()
-                    .bodyToMono(Map.class)
+                    .bodyToMono(new ParameterizedTypeReference<Map<String, Object>>() {})
                     .block();
 
             if (response != null) {
                 Double score = calcularScoreDesdeResponse(response);
                 user.setGithubScore(score);
                 userRepository.save(user);
-                log.info("GitHub sync completado para usuario {} con score: {}", userId, score);
+                log.info("GitHub sync completed for user {} with score: {}", userId, score);
             }
         } catch (Exception e) {
-            log.error("Error en sync GitHub para usuario {}: {}", userId, e.getMessage());
+            log.error("Error in GitHub sync for user {}: {}", userId, e.getMessage());
         }
     }
 
@@ -131,10 +132,10 @@ public class GithubServiceImpl implements GithubService {
         }
 
         try {
-            Map response = githubWebClient.get()
+            Map<String, Object> response = githubWebClient.get()
                     .uri("/users/" + user.getGithubUsername())
                     .retrieve()
-                    .bodyToMono(Map.class)
+                    .bodyToMono(new ParameterizedTypeReference<Map<String, Object>>() {})
                     .block();
 
             if (response == null) return 0.0;
@@ -145,21 +146,28 @@ public class GithubServiceImpl implements GithubService {
             return score;
 
         } catch (Exception e) {
-            log.error("Error calculando GitHub score para usuario {}: {}", userId, e.getMessage());
+            log.error("Error calculating GitHub score for user {}: {}", userId, e.getMessage());
             return user.getGithubScore() != null ? user.getGithubScore() : 0.0;
         }
     }
 
-    @SuppressWarnings("unchecked")
-    private GithubProfileResponse fetchGithubProfile(Map response) {
-        String reposUrl = ((String) response.get("repos_url")).replace("https://api.github.com", "");
+    private GithubProfileResponse fetchGithubProfile(Map<String, Object> response) {
+        String reposUrlRaw = (String) response.get("repos_url");
+        if (reposUrlRaw == null) {
+            log.warn("repos_url not found in GitHub response");
+            return GithubProfileResponse.builder()
+                    .githubUsername((String) response.get("login"))
+                    .repos(List.of())
+                    .build();
+        }
+        String reposUrl = reposUrlRaw.replace("https://api.github.com", "");
 
-        List<Map> reposData;
+        List<Map<String, Object>> reposData;
         try {
             reposData = githubWebClient.get()
                     .uri(reposUrl + "?sort=updated&per_page=10")
                     .retrieve()
-                    .bodyToMono(List.class)
+                    .bodyToMono(new ParameterizedTypeReference<List<Map<String, Object>>>() {})
                     .block();
         } catch (Exception e) {
             reposData = List.of();
@@ -194,7 +202,7 @@ public class GithubServiceImpl implements GithubService {
                 .build();
     }
 
-    private Double calcularScoreDesdeResponse(Map response) {
+    private Double calcularScoreDesdeResponse(Map<String, Object> response) {
         int publicRepos = response.get("public_repos") != null
                 ? ((Number) response.get("public_repos")).intValue() : 0;
         int followers = response.get("followers") != null

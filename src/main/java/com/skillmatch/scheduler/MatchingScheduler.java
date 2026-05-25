@@ -21,15 +21,15 @@ public class MatchingScheduler {
 
     @Scheduled(fixedDelay = 3600000)
     public void runMatching() {
-        log.info("Iniciando matching de candidatos...");
+        log.info("Starting candidate matching...");
         List<OfertaLaboral> activas = ofertaLaboralRepository.findByEstado(EstadoOferta.ACTIVA);
         activas.forEach(oferta -> {
             try {
                 matchingService.calcularMatchAsync(oferta.getId());
             } catch (Exception e) {
-                log.error("Error calculando match para oferta {}: {}", oferta.getId(), e.getMessage());
+                log.error("Error calculating match for offer {}: {}", oferta.getId(), e.getMessage());
             }
         });
-        log.info("Matching completado para {} ofertas activas", activas.size());
+        log.info("Matching completed for {} active offers", activas.size());
     }
 }

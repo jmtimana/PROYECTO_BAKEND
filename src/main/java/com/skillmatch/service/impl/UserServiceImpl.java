@@ -44,7 +44,7 @@ public class UserServiceImpl implements UserService {
                 .orElseThrow(() -> new ResourceNotFoundException("User", "id", userId));
         userMapper.updateUserFromDto(request, user);
         user = userRepository.save(user);
-        log.info("Perfil actualizado para usuario: {}", userId);
+        log.info("Profile updated for user: {}", userId);
         return userMapper.toDetailDto(user);
     }
 

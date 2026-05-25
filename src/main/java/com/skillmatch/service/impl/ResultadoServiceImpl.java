@@ -10,13 +10,9 @@ import com.skillmatch.service.ResultadoService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
-import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -30,16 +26,8 @@ public class ResultadoServiceImpl implements ResultadoService {
     @Override
     @Transactional(readOnly = true)
     public Page<ResultadoResponse> getMisResultados(Long userId, Pageable pageable) {
-        List<Resultado> resultados = resultadoRepository.findByUserIdOrderByCreatedAtDesc(userId);
-        List<ResultadoResponse> responses = resultados.stream()
-                .map(resultadoMapper::toDto)
-                .collect(Collectors.toList());
-
-        int start = (int) pageable.getOffset();
-        int end = Math.min((start + pageable.getPageSize()), responses.size());
-        List<ResultadoResponse> pageContent = start < end ? responses.subList(start, end) : List.of();
-
-        return new PageImpl<>(pageContent, pageable, responses.size());
+        return resultadoRepository.findByUserIdOrderByCreatedAtDesc(userId, pageable)
+                .map(resultadoMapper::toDto);
     }
 
     @Override

@@ -1,0 +1,997 @@
+{
+	"info": {
+		"_postman_id": "skillmatch-platform-2026-1",
+		"name": "SkillMatch Platform API",
+		"description": "## SkillMatch Platform\n\nColección oficial de la API REST de SkillMatch Platform. Plataforma que evalúa habilidades técnicas de estudiantes mediante pruebas automatizadas (Piston), datos de GitHub y conecta candidatos verificados con empresas.\n\n### Variables de Entorno\n\n| Variable | Descripción | Valor por Defecto |\n|----------|-------------|-------------------|\n| `base_url` | URL base del API | `http://localhost:8080` |\n| `access_token` | Token JWT (se obtiene al hacer login) | — |\n| `refresh_token` | Token para refrescar JWT | — |\n| `user_id` | ID del usuario autenticado | — |\n| `evaluacion_id` | ID de evaluación | `1` |\n| `pregunta_id` | ID de pregunta | `1` |\n| `oferta_id` | ID de oferta laboral | `1` |\n| `postulacion_id` | ID de postulación | `1` |\n| `habilidad_id` | ID de habilidad | `1` |\n\n### Autenticación\n\nTodos los endpoints protegidos requieren un header:\n```\nAuthorization: Bearer {{access_token}}\n```\n\nObtén el token haciendo login en `POST /api/v1/auth/login` y se asignará automáticamente a la variable `access_token` mediante el script de Tests.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "skillmatch-team"
+	},
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8080",
+			"type": "string"
+		},
+		{
+			"key": "access_token",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "refresh_token",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "user_id",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "evaluacion_id",
+			"value": "1",
+			"type": "string"
+		},
+		{
+			"key": "pregunta_id",
+			"value": "1",
+			"type": "string"
+		},
+		{
+			"key": "oferta_id",
+			"value": "1",
+			"type": "string"
+		},
+		{
+			"key": "postulacion_id",
+			"value": "1",
+			"type": "string"
+		},
+		{
+			"key": "habilidad_id",
+			"value": "1",
+			"type": "string"
+		},
+		{
+			"key": "resultado_id",
+			"value": "1",
+			"type": "string"
+		}
+	],
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "{{access_token}}",
+				"type": "string"
+			}
+		]
+	},
+	"item": [
+		{
+			"name": "🔐 Auth",
+			"description": "Endpoints de autenticación. Públicos (no requieren token).",
+			"item": [
+				{
+					"name": "Registrar Usuario (Estudiante)",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"estudiante@skillmatch.com\",\n  \"password\": \"Test1234\",\n  \"nombre\": \"Juan\",\n  \"apellido\": \"Pérez\",\n  \"tipo\": \"ESTUDIANTE\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/auth/register",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "auth", "register"]
+						},
+						"description": "Registra un nuevo usuario (estudiante o empresa). Retorna 201 Created con access_token y refresh_token."
+					},
+					"response": [
+						{
+							"name": "Registro Exitoso",
+							"status": "Created",
+							"code": 201,
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"body": "{\n  \"accessToken\": \"eyJhbGciOiJIUzUxMiJ9...\",\n  \"refreshToken\": \"a1b2c3d4-e5f6-7890-abcd-ef1234567890\",\n  \"userId\": 1,\n  \"email\": \"estudiante@skillmatch.com\",\n  \"nombre\": \"Juan\",\n  \"apellido\": \"Pérez\",\n  \"tipo\": \"ESTUDIANTE\",\n  \"roles\": [\"ROLE_USER\"],\n  \"tokenType\": \"Bearer\"\n}"
+						}
+					],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 201 || pm.response.code === 200) {",
+									"    var json = pm.response.json();",
+									"    pm.collectionVariables.set('access_token', json.accessToken);",
+									"    pm.collectionVariables.set('refresh_token', json.refreshToken);",
+									"    pm.collectionVariables.set('user_id', String(json.userId));",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				},
+				{
+					"name": "Registrar Usuario (Empresa)",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"empresa@skillmatch.com\",\n  \"password\": \"Test1234\",\n  \"nombre\": \"Tech\",\n  \"apellido\": \"Corp\",\n  \"tipo\": \"EMPRESA\",\n  \"ruc\": \"20123456789\",\n  \"razonSocial\": \"Tech Corp SAC\",\n  \"sector\": \"Tecnología\",\n  \"descripcion\": \"Empresa de desarrollo de software\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/auth/register",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "auth", "register"]
+						},
+						"description": "Registra una empresa. El tipo EMPRESA crea automáticamente un perfil extendido (EmpresaPerfil) con RUC y razón social."
+					},
+					"response": [
+						{
+							"name": "Registro Exitoso",
+							"status": "Created",
+							"code": 201,
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"body": "{\n  \"accessToken\": \"eyJhbGciOiJIUzUxMiJ9...\",\n  \"refreshToken\": \"a1b2c3d4-e5f6-7890-abcd-ef1234567890\",\n  \"userId\": 1,\n  \"email\": \"empresa@skillmatch.com\",\n  \"nombre\": \"Tech\",\n  \"apellido\": \"Corp\",\n  \"tipo\": \"EMPRESA\",\n  \"roles\": [\"ROLE_EMPRESA\"],\n  \"tokenType\": \"Bearer\"\n}"
+						}
+					],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 201 || pm.response.code === 200) {",
+									"    var json = pm.response.json();",
+									"    pm.collectionVariables.set('access_token', json.accessToken);",
+									"    pm.collectionVariables.set('refresh_token', json.refreshToken);",
+									"    pm.collectionVariables.set('user_id', String(json.userId));",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				},
+				{
+					"name": "Iniciar Sesión",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"estudiante@skillmatch.com\",\n  \"password\": \"Test1234\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/auth/login",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "auth", "login"]
+						},
+						"description": "Inicia sesión con email y contraseña. Retorna access_token (24h) y refresh_token (7 días). El script de Tests guarda automáticamente los tokens."
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    var json = pm.response.json();",
+									"    pm.collectionVariables.set('access_token', json.accessToken);",
+									"    pm.collectionVariables.set('refresh_token', json.refreshToken);",
+									"    pm.collectionVariables.set('user_id', String(json.userId));",
+									"    console.log('Token guardado: ' + json.accessToken.substring(0, 20) + '...');",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				},
+				{
+					"name": "Refrescar Token",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"refreshToken\": \"{{refresh_token}}\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/auth/refresh",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "auth", "refresh"]
+						},
+						"description": "Refresca el access_token usando el refresh_token."
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    var json = pm.response.json();",
+									"    pm.collectionVariables.set('access_token', json.accessToken);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				},
+				{
+					"name": "Cerrar Sesión",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/auth/logout",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "auth", "logout"]
+						},
+						"description": "Cierra sesión marcando el refresh_token como revocado. Retorna 200 OK con mensaje de confirmación."
+					}
+				}
+			]
+		},
+		{
+			"name": "👤 Usuarios",
+			"description": "Endpoints de gestión de perfil de usuarios (estudiantes).",
+			"item": [
+				{
+					"name": "Obtener mi Perfil",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/users/me",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "users", "me"]
+						},
+						"description": "Obtiene el perfil completo del usuario autenticado, incluyendo habilidades y perfil de empresa si aplica."
+					}
+				},
+				{
+					"name": "Actualizar mi Perfil",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"nombre\": \"Juan Actualizado\",\n  \"apellido\": \"Pérez\",\n  \"githubUsername\": \"juanperez\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/users/me",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "users", "me"]
+						},
+						"description": "Actualiza el perfil del usuario autenticado (solo ROLE_USER)."
+					}
+				},
+				{
+					"name": "Obtener Usuario por ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/users/{{user_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "users", "{{user_id}}"]
+						},
+						"description": "Obtiene información pública de un usuario por su ID."
+					}
+				},
+				{
+					"name": "Listar Usuarios (Admin)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/users?page=0&size=10&sort=createdAt,desc",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "users"],
+							"query": [
+								{ "key": "page", "value": "0" },
+								{ "key": "size", "value": "10" },
+								{ "key": "sort", "value": "createdAt,desc" }
+							]
+						},
+						"description": "Lista paginada de usuarios. Solo accesible para ROLE_ADMIN. Los parámetros de paginación son: page (número de página), size (elementos por página, máx 100), sort (campo,dirección)."
+					}
+				},
+				{
+					"name": "Buscar Usuarios por Score (Empresa)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/users/search?scoreMin=0.5&scoreMax=1.0&page=0&size=10",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "users", "search"],
+							"query": [
+								{ "key": "scoreMin", "value": "0.5" },
+								{ "key": "scoreMax", "value": "1.0" },
+								{ "key": "page", "value": "0" },
+								{ "key": "size", "value": "10" }
+							]
+						},
+						"description": "Busca estudiantes por rango de SkillMatch Score. Solo accesible para ROLE_EMPRESA. Utiliza filtros dinámicos vía JPA Specification."
+					}
+				}
+			]
+		},
+		{
+			"name": "🏢 Empresas",
+			"description": "Endpoints de perfil de empresa.",
+			"item": [
+				{
+					"name": "Obtener Empresa por ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/empresas/{{user_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "empresas", "{{user_id}}"]
+						},
+						"description": "Obtiene el perfil público de una empresa."
+					}
+				},
+				{
+					"name": "Actualizar mi Empresa",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"razonSocial\": \"Tech Corp SAC\",\n  \"sector\": \"Fintech\",\n  \"descripcion\": \"Empresa de tecnología financiera\",\n  \"web\": \"https://techcorp.com\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/empresas/me",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "empresas", "me"]
+						},
+						"description": "Actualiza el perfil de la empresa autenticada (solo ROLE_EMPRESA)."
+					}
+				}
+			]
+		},
+		{
+			"name": "📋 Evaluaciones",
+			"description": "Endpoints de gestión de evaluaciones técnicas (solo ADMIN puede crear/modificar/eliminar; USER puede ver, iniciar y responder).",
+			"item": [
+				{
+					"name": "Listar Evaluaciones",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/evaluaciones?page=0&size=10&sort=titulo,asc",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "evaluaciones"],
+							"query": [
+								{ "key": "page", "value": "0" },
+								{ "key": "size", "value": "10" },
+								{ "key": "sort", "value": "titulo,asc" }
+							]
+						},
+						"description": "Lista paginada de evaluaciones disponibles (solo ROLE_USER)."
+					}
+				},
+				{
+					"name": "Obtener Evaluación por ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/evaluaciones/{{evaluacion_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "evaluaciones", "{{evaluacion_id}}"]
+						},
+						"description": "Obtiene detalle completo de una evaluación (incluye habilidades y preguntas)."
+					}
+				},
+				{
+					"name": "Crear Evaluación (Admin)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"titulo\": \"Evaluación de Java Básico\",\n  \"descripcion\": \"Prueba de fundamentos de Java\",\n  \"tipo\": \"PROGRAMACION\",\n  \"dificultad\": \"MEDIO\",\n  \"tiempoLimiteSegundos\": 3600,\n  \"puntajeMaximo\": 100,\n  \"activa\": true,\n  \"habilidadIds\": [1, 2]\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/evaluaciones",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "evaluaciones"]
+						},
+						"description": "Crea una nueva evaluación. Solo accesible para ROLE_ADMIN."
+					}
+				},
+				{
+					"name": "Actualizar Evaluación (Admin)",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"titulo\": \"Evaluación de Java Avanzado\",\n  \"dificultad\": \"DIFICIL\",\n  \"activa\": true\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/evaluaciones/{{evaluacion_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "evaluaciones", "{{evaluacion_id}}"]
+						},
+						"description": "Actualiza una evaluación existente (solo ADMIN)."
+					}
+				},
+				{
+					"name": "Eliminar Evaluación (Admin)",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/evaluaciones/{{evaluacion_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "evaluaciones", "{{evaluacion_id}}"]
+						},
+						"description": "Elimina una evaluación. Retorna 204 No Content."
+					}
+				},
+				{
+					"name": "Iniciar Evaluación",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/evaluaciones/{{evaluacion_id}}/iniciar",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "evaluaciones", "{{evaluacion_id}}", "iniciar"]
+						},
+						"description": "Inicia una evaluación. Crea un Resultado con estado EN_PROGRESO. Si ya existe uno en progreso, retorna 400."
+					}
+				},
+				{
+					"name": "Obtener Preguntas de Evaluación",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/evaluaciones/{{evaluacion_id}}/preguntas",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "evaluaciones", "{{evaluacion_id}}", "preguntas"]
+						},
+						"description": "Obtiene todas las preguntas de una evaluación, ordenadas por el campo 'orden'."
+					}
+				}
+			]
+		},
+		{
+			"name": "❓ Preguntas",
+			"description": "Endpoints CRUD de preguntas dentro de evaluaciones (solo ADMIN).",
+			"item": [
+				{
+					"name": "Crear Pregunta (Admin)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"enunciado\": \"Escribe un programa que imprima 'Hola Mundo'\",\n  \"tipoPregunta\": \"CODIGO\",\n  \"lenguaje\": \"java\",\n  \"codigoPlantilla\": \"public class Main {\\n    public static void main(String[] args) {\\n        // Tu código aquí\\n    }\\n}\",\n  \"solucionEsperada\": \"Hola Mundo\",\n  \"puntaje\": 10,\n  \"orden\": 1\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/evaluaciones/{{evaluacion_id}}/preguntas",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "evaluaciones", "{{evaluacion_id}}", "preguntas"]
+						},
+						"description": "Agrega una pregunta a una evaluación. La solucionEsperada se usa para comparar la salida del código ejecutado en Piston."
+					}
+				},
+				{
+					"name": "Actualizar Pregunta (Admin)",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"enunciado\": \"Escribe un programa que sume dos números\",\n  \"puntaje\": 15\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/preguntas/{{pregunta_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "preguntas", "{{pregunta_id}}"]
+						},
+						"description": "Actualiza una pregunta existente por su ID."
+					}
+				},
+				{
+					"name": "Eliminar Pregunta (Admin)",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/preguntas/{{pregunta_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "preguntas", "{{pregunta_id}}"]
+						},
+						"description": "Elimina una pregunta. Retorna 204 No Content."
+					}
+				}
+			]
+		},
+		{
+			"name": "✍️ Respuestas y Resultados",
+			"description": "Endpoints para enviar respuestas a evaluaciones y consultar resultados.",
+			"item": [
+				{
+					"name": "Enviar Respuesta",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"preguntaId\": 1,\n  \"evaluacionId\": 1,\n  \"codigo\": \"public class Main {\\n    public static void main(String[] args) {\\n        System.out.println(\\\"Hola Mundo\\\");\\n    }\\n}\",\n  \"lenguaje\": \"java\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/respuestas",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "respuestas"]
+						},
+						"description": "Envía una respuesta a una pregunta de evaluación. El código se ejecuta asíncronamente en Piston y se compara con la solución esperada para determinar si es correcta."
+					}
+				},
+				{
+					"name": "Listar mis Resultados",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/resultados?page=0&size=10&sort=createdAt,desc",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "resultados"],
+							"query": [
+								{ "key": "page", "value": "0" },
+								{ "key": "size", "value": "10" },
+								{ "key": "sort", "value": "createdAt,desc" }
+							]
+						},
+						"description": "Lista paginada de resultados de evaluaciones del usuario autenticado."
+					}
+				},
+				{
+					"name": "Obtener Resultado por ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/resultados/{{resultado_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "resultados", "{{resultado_id}}"]
+						},
+						"description": "Obtiene detalle de un resultado específico del usuario autenticado."
+					}
+				}
+			]
+		},
+		{
+			"name": "🛠️ Habilidades",
+			"description": "Endpoints de gestión de habilidades técnicas. GET es público; POST y DELETE requieren ROLE_ADMIN.",
+			"item": [
+				{
+					"name": "Listar Habilidades",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/habilidades",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "habilidades"]
+						},
+						"description": "Endpoint público. Lista todas las habilidades técnicas disponibles."
+					}
+				},
+				{
+					"name": "Crear Habilidad (Admin)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"nombre\": \"Spring Boot\",\n  \"categoria\": \"Backend\",\n  \"descripcion\": \"Desarrollo de microservicios con Spring Boot\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/habilidades",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "habilidades"]
+						},
+						"description": "Crea una nueva habilidad (solo ADMIN)."
+					}
+				},
+				{
+					"name": "Eliminar Habilidad (Admin)",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/habilidades/{{habilidad_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "habilidades", "{{habilidad_id}}"]
+						},
+						"description": "Elimina una habilidad (solo ADMIN). Retorna 204."
+					}
+				}
+			]
+		},
+		{
+			"name": "💼 Ofertas Laborales",
+			"description": "Endpoints de ofertas laborales. GET son públicos; POST, PUT, DELETE requieren ROLE_EMPRESA.",
+			"item": [
+				{
+					"name": "Listar Ofertas",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/ofertas-laborales?page=0&size=10&sort=createdAt,desc&estado=ACTIVA",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "ofertas-laborales"],
+							"query": [
+								{ "key": "page", "value": "0" },
+								{ "key": "size", "value": "10" },
+								{ "key": "sort", "value": "createdAt,desc" },
+								{ "key": "estado", "value": "ACTIVA" }
+							]
+						},
+						"description": "Endpoint público. Lista paginada de ofertas laborales. Soporta filtros por estado (ACTIVA, CERRADA, PAUSADA) y búsqueda por título (search)."
+					}
+				},
+				{
+					"name": "Obtener Oferta por ID",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/ofertas-laborales/{{oferta_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "ofertas-laborales", "{{oferta_id}}"]
+						},
+						"description": "Endpoint público. Obtiene detalle completo de una oferta laboral."
+					}
+				},
+				{
+					"name": "Crear Oferta (Empresa)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"titulo\": \"Desarrollador Backend Java\",\n  \"descripcion\": \"Buscamos un desarrollador backend con experiencia en Java y Spring Boot para unirse a nuestro equipo de tecnología.\",\n  \"ubicacion\": \"Lima, Perú\",\n  \"modalidad\": \"REMOTO\",\n  \"salarioMin\": 3000,\n  \"salarioMax\": 5000,\n  \"scoreMinimoRequerido\": 0.6,\n  \"habilidadIds\": [1, 2]\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/ofertas-laborales",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "ofertas-laborales"]
+						},
+						"description": "Crea una nueva oferta laboral (solo ROLE_EMPRESA). El scoreMinimoRequerido filtra postulantes con SkillMatch Score >= al indicado."
+					}
+				},
+				{
+					"name": "Actualizar Oferta (Empresa)",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"titulo\": \"Desarrollador Backend Java Senior\",\n  \"salarioMax\": 7000,\n  \"estado\": \"ACTIVA\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/ofertas-laborales/{{oferta_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "ofertas-laborales", "{{oferta_id}}"]
+						},
+						"description": "Actualiza una oferta laboral existente. Solo la empresa dueña puede modificarla."
+					}
+				},
+				{
+					"name": "Eliminar Oferta (Empresa)",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/ofertas-laborales/{{oferta_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "ofertas-laborales", "{{oferta_id}}"]
+						},
+						"description": "Elimina una oferta laboral. Solo la empresa dueña. Retorna 204."
+					}
+				}
+			]
+		},
+		{
+			"name": "📝 Postulaciones",
+			"description": "Endpoints de postulaciones a ofertas laborales. Estudiantes pueden postularse; empresas pueden gestionar estados.",
+			"item": [
+				{
+					"name": "Postular a Oferta",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"ofertaLaboralId\": 1,\n  \"cartaPresentacion\": \"Soy un desarrollador apasionado por Java con 3 años de experiencia en Spring Boot. Mi SkillMatch Score es 0.85 y tengo experiencia en microservicios.\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/postulaciones",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "postulaciones"]
+						},
+						"description": "Postula al usuario autenticado a una oferta laboral. Requiere que la oferta esté ACTIVA y que el Score del usuario >= scoreMinimoRequerido de la oferta. No permite postulación duplicada (retorna 409)."
+					}
+				},
+				{
+					"name": "Mis Postulaciones",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/postulaciones/mis-postulaciones?page=0&size=10",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "postulaciones", "mis-postulaciones"],
+							"query": [
+								{ "key": "page", "value": "0" },
+								{ "key": "size", "value": "10" }
+							]
+						},
+						"description": "Lista paginada de postulaciones del estudiante autenticado."
+					}
+				},
+				{
+					"name": "Postulaciones por Oferta (Empresa)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/postulaciones/oferta/{{oferta_id}}?page=0&size=10",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "postulaciones", "oferta", "{{oferta_id}}"],
+							"query": [
+								{ "key": "page", "value": "0" },
+								{ "key": "size", "value": "10" }
+							]
+						},
+						"description": "Lista paginada de postulaciones para una oferta específica. Solo la empresa dueña de la oferta puede verlas."
+					}
+				},
+				{
+					"name": "Actualizar Estado Postulación (Empresa)",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"estado\": \"ACEPTADA\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/postulaciones/{{postulacion_id}}/estado",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "postulaciones", "{{postulacion_id}}", "estado"]
+						},
+						"description": "Actualiza el estado de una postulación (ACEPTADA o RECHAZADA). Solo la empresa dueña de la oferta puede hacerlo."
+					}
+				}
+			]
+		},
+		{
+			"name": "🐙 GitHub",
+			"description": "Endpoints para conectar y gestionar el perfil de GitHub del estudiante.",
+			"item": [
+				{
+					"name": "Conectar GitHub",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"githubToken\": \"ghp_tu_token_personal_de_acceso\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/github/connect",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "github", "connect"]
+						},
+						"description": "Conecta la cuenta de GitHub del estudiante. Almacena el token y calcula el githubScore basado en: repos*5 + stars*2 + forks*1 + reposRecientes*10 + lenguajesMatch*15. Luego recalcula el SkillMatchScore global (70% eval + 30% github)."
+					}
+				},
+				{
+					"name": "Obtener Perfil GitHub",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/github/profile",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "github", "profile"]
+						},
+						"description": "Obtiene el perfil de GitHub del estudiante autenticado con sus repositorios y score."
+					}
+				}
+			]
+		},
+		{
+			"name": "💳 Pagos (Stripe)",
+			"description": "Endpoints de pagos vía Stripe. Solo accesibles para ROLE_EMPRESA (create-intent) o público (webhook).",
+			"item": [
+				{
+					"name": "Crear Payment Intent (Empresa)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"priceId\": \"price_1234567890\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/payments/create-intent",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "payments", "create-intent"]
+						},
+						"description": "Crea un PaymentIntent de Stripe para la suscripción PRO de la empresa. Retorna el clientSecret necesario para que el frontend confirme el pago con Stripe.js."
+					}
+				},
+				{
+					"name": "Webhook Stripe",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Stripe-Signature",
+								"value": "t=1234567890,v1=dummy_signature"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"type\": \"payment_intent.succeeded\",\n  \"data\": {\n    \"object\": {\n      \"id\": \"pi_dummy\",\n      \"metadata\": {\n        \"empresaUserId\": \"1\"\n      }\n    }\n  }\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/payments/webhook",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "payments", "webhook"]
+						},
+						"description": "Webhook de Stripe. Procesa eventos de pago (payment_intent.succeeded). Verifica la firma con STRIPE_WEBHOOK_SECRET y actualiza la suscripción de la empresa a PRO."
+					}
+				}
+			]
+		}
+	]
+}

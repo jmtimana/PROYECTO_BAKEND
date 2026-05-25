@@ -12,11 +12,12 @@ import com.skillmatch.repository.UserRepository;
 import com.skillmatch.service.StripeService;
 import com.stripe.Stripe;
 import com.stripe.exception.StripeException;
+import com.stripe.model.Customer;
 import com.stripe.model.Event;
 import com.stripe.model.EventDataObjectDeserializer;
 import com.stripe.model.PaymentIntent;
-import com.stripe.model.checkout.Session;
 import com.stripe.net.Webhook;
+import com.stripe.param.CustomerCreateParams;
 import com.stripe.param.PaymentIntentCreateParams;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
@@ -54,20 +55,34 @@ public class StripeServiceImpl implements StripeService {
                 .orElseThrow(() -> new ResourceNotFoundException("EmpresaPerfil", "userId", empresaUserId));
 
         try {
-            PaymentIntentCreateParams params = PaymentIntentCreateParams.builder()
-                    .setAmount(9900L)
+            long amount = getAmountForPriceId(request.getPriceId());
+            String description = getDescriptionForPriceId(request.getPriceId());
+
+            String customerId = empresa.getStripeCustomerId();
+            if (customerId == null) {
+                Customer customer = Customer.create(CustomerCreateParams.builder()
+                        .setEmail(user.getEmail())
+                        .setName(user.getNombre() + " " + user.getApellido())
+                        .putMetadata("empresaUserId", String.valueOf(empresaUserId))
+                        .build());
+                customerId = customer.getId();
+                empresa.setStripeCustomerId(customerId);
+                empresaPerfilRepository.save(empresa);
+            }
+
+            PaymentIntentCreateParams paramsWithCustomer = PaymentIntentCreateParams.builder()
+                    .setAmount(amount)
                     .setCurrency("usd")
-                    .setDescription("Suscripcion PRO SkillMatch")
+                    .setDescription(description)
+                    .setCustomer(customerId)
                     .setReceiptEmail(user.getEmail())
                     .putMetadata("empresaUserId", String.valueOf(empresaUserId))
+                    .putMetadata("priceId", request.getPriceId())
                     .build();
 
-            PaymentIntent paymentIntent = PaymentIntent.create(params);
+            PaymentIntent paymentIntent = PaymentIntent.create(paramsWithCustomer);
 
-            empresa.setStripeCustomerId(paymentIntent.getId());
-            empresaPerfilRepository.save(empresa);
-
-            log.info("PaymentIntent creado para empresa: {}", empresaUserId);
+            log.info("PaymentIntent created for company: {}", empresaUserId);
 
             return PaymentIntentResponse.builder()
                     .clientSecret(paymentIntent.getClientSecret())
@@ -77,8 +92,8 @@ public class StripeServiceImpl implements StripeService {
                     .build();
 
         } catch (StripeException e) {
-            log.error("Error creando PaymentIntent: {}", e.getMessage());
-            throw new PaymentProcessingException("Error al procesar el pago: " + e.getMessage(), e);
+            log.error("Error creating PaymentIntent: {}", e.getMessage());
+            throw new PaymentProcessingException("Error processing payment: " + e.getMessage(), e);
         }
     }
 
@@ -91,7 +106,7 @@ public class StripeServiceImpl implements StripeService {
                 case "payment_intent.succeeded" -> {
                     PaymentIntent paymentIntent = (PaymentIntent) event.getDataObjectDeserializer()
                             .getObject()
-                            .orElseThrow(() -> new PaymentProcessingException("No se pudo deserializar el PaymentIntent"));
+                            .orElseThrow(() -> new PaymentProcessingException("Could not deserialize PaymentIntent"));
 
                     String empresaUserIdStr = paymentIntent.getMetadata().get("empresaUserId");
                     if (empresaUserIdStr != null) {
@@ -99,13 +114,13 @@ public class StripeServiceImpl implements StripeService {
                         actualizarSuscripcion(empresaUserId, Suscripcion.PRO);
                     }
                 }
-                default -> log.debug("Evento no manejado: {}", event.getType());
+                default -> log.debug("Unhandled event type: {}", event.getType());
             }
 
             return "OK";
         } catch (StripeException e) {
-            log.error("Error en webhook: {}", e.getMessage());
-            throw new PaymentProcessingException("Error en webhook: " + e.getMessage(), e);
+            log.error("Webhook error: {}", e.getMessage());
+            throw new PaymentProcessingException("Webhook error: " + e.getMessage(), e);
         }
     }
 
@@ -113,7 +128,28 @@ public class StripeServiceImpl implements StripeService {
         empresaPerfilRepository.findByUserId(empresaUserId).ifPresent(empresa -> {
             empresa.setSuscripcion(suscripcion);
             empresaPerfilRepository.save(empresa);
-            log.info("Suscripcion actualizada para empresa {}: {}", empresaUserId, suscripcion);
+            log.info("Subscription updated for company {}: {}", empresaUserId, suscripcion);
         });
+    }
+
+    private long getAmountForPriceId(String priceId) {
+        if (priceId == null) return 9900L;
+        return switch (priceId) {
+            case "price_pro" -> 9900L;
+            case "price_enterprise" -> 29900L;
+            default -> {
+                log.warn("Unknown priceId: {}, using default amount 99.00", priceId);
+                yield 9900L;
+            }
+        };
+    }
+
+    private String getDescriptionForPriceId(String priceId) {
+        if (priceId == null) return "SkillMatch Subscription";
+        return switch (priceId) {
+            case "price_pro" -> "SkillMatch PRO Subscription";
+            case "price_enterprise" -> "SkillMatch Enterprise Subscription";
+            default -> "SkillMatch Subscription";
+        };
     }
 }

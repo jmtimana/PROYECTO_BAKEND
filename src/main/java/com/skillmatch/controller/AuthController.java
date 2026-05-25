@@ -4,6 +4,7 @@ import com.skillmatch.dto.request.LoginRequest;
 import com.skillmatch.dto.request.RefreshTokenRequest;
 import com.skillmatch.dto.request.RegisterRequest;
 import com.skillmatch.dto.response.AuthResponse;
+import com.skillmatch.dto.response.MessageResponse;
 import com.skillmatch.security.CustomUserDetails;
 import com.skillmatch.service.AuthService;
 import jakarta.validation.Valid;
@@ -12,6 +13,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+import com.skillmatch.exception.UnauthorizedException;
 
 @RestController
 @RequestMapping("/api/v1/auth")
@@ -36,8 +38,11 @@ public class AuthController {
     }
 
     @PostMapping("/logout")
-    public ResponseEntity<Void> logout(@AuthenticationPrincipal CustomUserDetails userDetails) {
+    public ResponseEntity<MessageResponse> logout(@AuthenticationPrincipal CustomUserDetails userDetails) {
+        if (userDetails == null) {
+            throw new UnauthorizedException("Not authenticated");
+        }
         authService.logout(userDetails.getId());
-        return ResponseEntity.noContent().build();
+        return ResponseEntity.ok(new MessageResponse("Session closed successfully"));
     }
 }

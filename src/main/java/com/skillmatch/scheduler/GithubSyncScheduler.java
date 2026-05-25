@@ -17,7 +17,7 @@ public class GithubSyncScheduler {
 
     @Scheduled(fixedDelay = 86400000)
     public void syncAllGithubUsers() {
-        log.info("Iniciando sincronización de todos los usuarios de GitHub...");
+        log.info("Starting GitHub sync for all users...");
         var users = userRepository.findUsersWithGithubToken();
         users.forEach(user -> {
             try {
@@ -26,6 +26,6 @@ public class GithubSyncScheduler {
                 log.error("Error syncing GitHub for user {}: {}", user.getId(), e.getMessage());
             }
         });
-        log.info("Sincronización de GitHub completada para {} usuarios", users.size());
+        log.info("GitHub sync completed for {} users", users.size());
     }
 }

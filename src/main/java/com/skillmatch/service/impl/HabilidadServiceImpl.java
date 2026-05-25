@@ -37,12 +37,12 @@ public class HabilidadServiceImpl implements HabilidadService {
     @Override
     public HabilidadResponse createHabilidad(HabilidadCreateRequest request) {
         if (habilidadRepository.existsByNombre(request.getNombre())) {
-            throw new DuplicateResourceException("La habilidad ya existe: " + request.getNombre());
+            throw new DuplicateResourceException("Skill already exists: " + request.getNombre());
         }
 
         Habilidad habilidad = habilidadMapper.toEntity(request);
         habilidad = habilidadRepository.save(habilidad);
-        log.info("Habilidad creada: {}", habilidad.getNombre());
+        log.info("Skill created: {}", habilidad.getNombre());
         return habilidadMapper.toDto(habilidad);
     }
 
@@ -52,6 +52,6 @@ public class HabilidadServiceImpl implements HabilidadService {
             throw new ResourceNotFoundException("Habilidad", "id", id);
         }
         habilidadRepository.deleteById(id);
-        log.info("Habilidad eliminada: {}", id);
+        log.info("Skill deleted: {}", id);
     }
 }

@@ -44,7 +44,7 @@ public class PistonExecutionServiceImpl implements PistonExecutionService {
             Long memoriaKb = 0L;
 
             if (result.containsKey("run")) {
-                Map runResult = (Map) result.get("run");
+                Map<String, Object> runResult = (Map<String, Object>) result.get("run");
                 output = (String) runResult.getOrDefault("output", "");
                 Number time = (Number) runResult.get("time");
                 tiempoMs = time != null ? (long) (time.doubleValue() * 1000) : 0L;
@@ -65,10 +65,10 @@ public class PistonExecutionServiceImpl implements PistonExecutionService {
                     this, respuestaId, respuesta.getEvaluacion().getId(),
                     respuesta.getUser().getId(), esCorrecta, tiempoMs, memoriaKb));
 
-            log.info("Código ejecutado para respuesta {}: correcta={}", respuestaId, esCorrecta);
+            log.info("Code executed for response {}: correct={}", respuestaId, esCorrecta);
 
         } catch (Exception e) {
-            log.error("Error ejecutando código para respuesta {}: {}", respuestaId, e.getMessage());
+            log.error("Error executing code for response {}: {}", respuestaId, e.getMessage());
             respuesta.setEstado("ERROR");
             respuesta.setSalidaObtenida("Error: " + e.getMessage());
             respuestaRepository.save(respuesta);
@@ -79,14 +79,14 @@ public class PistonExecutionServiceImpl implements PistonExecutionService {
     public Map<String, Object> ejecutar(String codigo, String lenguaje, String stdin) {
         try {
             String version = obtenerVersion(lenguaje);
-            CompletableFuture<Map> future = pistonClient.executeCode(lenguaje, version, codigo, stdin);
-            Map result = future.get();
+            CompletableFuture<Map<String, Object>> future = pistonClient.executeCode(lenguaje, version, codigo, stdin);
+            Map<String, Object> result = future.get();
             return result;
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            throw new CodeExecutionException("Ejecución interrumpida: " + e.getMessage());
+            throw new CodeExecutionException("Execution interrupted: " + e.getMessage());
         } catch (ExecutionException e) {
-            throw new CodeExecutionException("Error en ejecución: " + e.getMessage());
+            throw new CodeExecutionException("Execution error: " + e.getMessage());
         }
     }
 

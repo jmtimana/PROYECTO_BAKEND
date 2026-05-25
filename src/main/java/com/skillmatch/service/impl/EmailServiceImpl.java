@@ -24,43 +24,43 @@ public class EmailServiceImpl implements EmailService {
     @Override
     @Async
     public void sendWelcomeEmail(String to, String nombre) {
-        String subject = "Bienvenido a SkillMatch";
-        String html = "<h1>¡Bienvenido, " + nombre + "!</h1>"
-                + "<p>Gracias por registrarte en SkillMatch. Completa evaluaciones y conecta tu perfil de GitHub "
-                + "para mejorar tu score y encontrar las mejores oportunidades laborales.</p>";
+        String subject = "Welcome to SkillMatch";
+        String html = "<h1>Welcome, " + nombre + "!</h1>"
+                + "<p>Thank you for registering at SkillMatch. Complete evaluations and connect your GitHub profile "
+                + "to improve your score and find the best job opportunities.</p>";
         sendEmail(to, subject, html);
     }
 
     @Override
     @Async
     public void sendEvaluacionCompletada(String to, String nombre, String evaluacion, Double score) {
-        String subject = "Evaluación Completada - " + evaluacion;
-        String html = "<h1>¡Evaluación completada!</h1>"
-                + "<p>Hola " + nombre + ", has completado la evaluación: <strong>" + evaluacion + "</strong></p>"
-                + "<p>Tu puntuación: <strong>" + (score != null ? String.format("%.2f", score) : "N/A") + "</strong></p>";
+        String subject = "Evaluation Completed - " + evaluacion;
+        String html = "<h1>Evaluation completed!</h1>"
+                + "<p>Hi " + nombre + ", you have completed the evaluation: <strong>" + evaluacion + "</strong></p>"
+                + "<p>Your score: <strong>" + (score != null ? String.format("%.2f", score) : "N/A") + "</strong></p>";
         sendEmail(to, subject, html);
     }
 
     @Override
     @Async
     public void sendMatchEmpresa(String to, String empresaNombre, String ofertaTitulo, int candidatosCount) {
-        String subject = "Nuevos candidatos para " + ofertaTitulo;
-        String html = "<h1>Nuevos candidatos encontrados</h1>"
-                + "<p>Hola " + empresaNombre + ",</p>"
-                + "<p>Se encontraron <strong>" + candidatosCount + "</strong> candidatos compatibles "
-                + "para tu oferta: <strong>" + ofertaTitulo + "</strong></p>"
-                + "<p>Revisa los perfiles en SkillMatch y contacta a los mejores talentos.</p>";
+        String subject = "New candidates for " + ofertaTitulo;
+        String html = "<h1>New candidates found</h1>"
+                + "<p>Hi " + empresaNombre + ",</p>"
+                + "<p><strong>" + candidatosCount + "</strong> matching candidates were found "
+                + "for your offer: <strong>" + ofertaTitulo + "</strong></p>"
+                + "<p>Review the profiles on SkillMatch and contact the best talents.</p>";
         sendEmail(to, subject, html);
     }
 
     @Override
     @Async
     public void sendPasswordRecovery(String to, String token) {
-        String subject = "Recuperación de Contraseña";
-        String html = "<h1>Recupera tu contraseña</h1>"
-                + "<p>Haz clic en el siguiente enlace para restablecer tu contraseña:</p>"
-                + "<p><a href='https://skillmatch.app/reset-password?token=" + token + "'>Restablecer Contraseña</a></p>"
-                + "<p>Este enlace expirará en 1 hora.</p>";
+        String subject = "Password Recovery";
+        String html = "<h1>Reset your password</h1>"
+                + "<p>Click the link below to reset your password:</p>"
+                + "<p><a href='https://skillmatch.app/reset-password?token=" + token + "'>Reset Password</a></p>"
+                + "<p>This link will expire in 1 hour.</p>";
         sendEmail(to, subject, html);
     }
 
@@ -74,10 +74,10 @@ public class EmailServiceImpl implements EmailService {
             helper.setSubject(subject);
             helper.setText(htmlContent, true);
             mailSender.send(message);
-            log.info("Email enviado a: {} - Asunto: {}", to, subject);
+            log.info("Email sent to: {} - Subject: {}", to, subject);
         } catch (Exception e) {
-            log.error("Error enviando email a {}: {}", to, e.getMessage());
-            throw new EmailSendingException("Error al enviar email a " + to, e);
+            log.error("Error sending email to {}: {}", to, e.getMessage());
+            throw new EmailSendingException("Error sending email to " + to, e);
         }
     }
 }

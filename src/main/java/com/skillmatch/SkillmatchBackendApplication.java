@@ -24,20 +24,20 @@ public class SkillmatchBackendApplication {
             int exitCode = check.waitFor();
 
             if (exitCode == 0) {
-                System.out.println("Docker detectado. Levantando servicios...");
+                System.out.println("Docker detected. Starting services...");
                 ProcessBuilder composeUp = new ProcessBuilder(
                         "docker", "compose", "-f", "compose.yaml", "up", "-d"
                 );
                 composeUp.inheritIO();
                 Process compose = composeUp.start();
                 compose.waitFor();
-                System.out.println("Servicios Docker iniciados.");
+                System.out.println("Docker services started.");
             } else {
-                System.out.println("Docker no está disponible. Usa PostgreSQL local.");
+                System.out.println("Docker not available. Using local PostgreSQL.");
             }
         } catch (Exception e) {
-            System.out.println("No se pudo iniciar Docker: " + e.getMessage());
-            System.out.println("Usa PostgreSQL local.");
+            System.out.println("Could not start Docker: " + e.getMessage());
+            System.out.println("Using local PostgreSQL.");
         }
     }
 
@@ -55,12 +55,12 @@ public class SkillmatchBackendApplication {
                         System.setProperty((String) key, (String) value);
                     }
                 });
-                System.out.println("Cargadas " + props.size() + " variables desde .env");
+                System.out.println("Loaded " + props.size() + " variables from .env");
             } catch (Exception e) {
-                System.err.println("No se pudo cargar .env: " + e.getMessage());
+                System.err.println("Could not load .env: " + e.getMessage());
             }
         } else {
-            System.out.println("No se encontró archivo .env");
+            System.out.println(".env file not found. Using environment variables and defaults.");
         }
     }
 

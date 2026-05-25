@@ -8,9 +8,6 @@ import com.skillmatch.dto.response.UserResponse;
 import com.skillmatch.model.entity.User;
 import org.mapstruct.*;
 
-import java.util.Set;
-import java.util.stream.Collectors;
-
 @Mapper(componentModel = "spring", uses = {HabilidadMapper.class, EmpresaMapper.class})
 public interface UserMapper {
 
